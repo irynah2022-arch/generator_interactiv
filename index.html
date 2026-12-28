@@ -1,1031 +1,1436 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>🎮 Помощник учителя Беларуси — генератор промптов для интерактивных заданий</title>
-  
-  <!-- Google tag (gtag.js) — ИСПРАВЛЕНО: без пробелов -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3RVNV79RDG"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-3RVNV79RDG');
-  </script>
-
-  <style>
-    :root {
-      --primary: #4CAF50;
-      --secondary: #FF9800;
-      --accent: #2196F3;
-      --light-bg: #f9f7f0;
-      --white: #fff;
-      --dark: #333;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    body {
-      background-color: var(--light-bg); /* Белый фон как у других генераторов */
-      padding: 20px 10px 60px;
-      color: var(--dark);
-      position: relative;
-    }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
-      padding: 0 10px;
-      background: rgba(255,255,255,0.95);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-      border-radius: 10px;
-      padding: 15px;
-    }
-    .author-signature {
-      font-style: normal;
-      color: #fff;
-      font-size: 15px;
-      background: linear-gradient(to right, #0033A0, #CE1126);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-weight: bold;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      white-space: normal;
-      line-height: 1.3;
-      max-width: 220px;
-    }
-    .action-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-    .action-buttons button {
-      padding: 6px 10px;
-      font-size: 13px;
-      margin: 0;
-      border-radius: 6px;
-      white-space: nowrap;
-      height: auto;
-      min-width: 100px;
-      border: none;
-      color: white !important; /* Белый шрифт */
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .container {
-      max-width: 850px;
-      margin: 0 auto;
-      background: var(--white);
-      border-radius: 20px;
-      padding: 25px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
-    }
-    h1 {
-      text-align: center;
-      color: #d81b60;
-      margin-bottom: 20px;
-      font-size: 24px;
-    }
-    h2 {
-      margin: 20px 0 12px;
-      color: var(--primary);
-    }
-    label {
-      display: block;
-      margin: 10px 0 6px;
-      font-weight: 600;
-    }
-    input[type="text"], select, textarea {
-      width: 100%;
-      padding: 12px;
-      border: 2px solid #ccc;
-      border-radius: 10px;
-      font-size: 16px;
-      background: #fff;
-    }
-    textarea {
-      min-height: 100px;
-      resize: vertical;
-    }
-    .checkbox-group, .radio-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .checkbox-item, .radio-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: #f0f8ff;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-    .button-group {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 15px;
-      justify-content: center;
-    }
-    .button-group button {
-      flex: 1;
-      min-width: 150px;
-      padding: 12px 15px;
-      font-size: 16px;
-      border-radius: 10px;
-      font-weight: bold;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    #generateBtn {
-      background: var(--accent);
-      color: white;
-      border: none;
-    }
-    #generateBtn:hover {
-      background: #0d8bf2;
-    }
-    #copyBtn {
-      background: #4CAF50;
-      color: white;
-      border: none;
-    }
-    #copyBtn:hover {
-      background: #3d8b40;
-    }
-    #openQwenBtn {
-      background: #9C27B0;
-      color: white;
-      border: none;
-    }
-    #openQwenBtn:hover {
-      background: #7b1fa2;
-    }
-    #promptOutput {
-      display: none;
-    }
-    footer {
-      text-align: center;
-      margin-top: 30px;
-      color: #777;
-      font-size: 14px;
-    }
-    
-    .steps-container {
-      margin-top: 20px;
-    }
-    .step {
-      display: none;
-    }
-    .step.active {
-      display: block;
-      animation: fadeIn 0.5s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    .step-navigation {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 20px;
-    }
-    .step-btn {
-      padding: 10px 20px;
-      border: none;
-      border-radius: 8px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-    .step-btn-prev {
-      background: #e0e0e0;
-      color: #333;
-    }
-    .step-btn-next, .step-btn-finish {
-      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-      color: white;
-    }
-    .step-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .step-indicator {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin: 20px 0;
-    }
-    .step-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #e0e0e0;
-      transition: all 0.3s;
-    }
-    .step-dot.active {
-      background: linear-gradient(135deg, #6a11cb, #2575fc);
-      transform: scale(1.2);
-    }
-    .step-dot.completed {
-      background: #4CAF50;
-    }
-    
-    .mode-selector {
-      background: #e3f2fd;
-      padding: 15px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      border: 2px solid #2196F3;
-    }
-    .mode-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      margin: 8px 0;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .mode-option:hover {
-      background: #bbdefb;
-    }
-    .mode-option.selected {
-      background: #bbdefb;
-      border: 2px solid #2196F3;
-      font-weight: bold;
-    }
-    .mode-option input[type="radio"] {
-      transform: scale(1.3);
-    }
-    
-    @media (max-width: 768px) {
-      .top-bar {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .action-buttons {
-        justify-content: center;
-      }
-      .button-group {
-        flex-direction: column;
-      }
-      .button-group button {
-        width: 100%;
-      }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Помощник учителя Беларуси — генератор промптов для интерактивных заданий</title>
+<meta name="description" content="Генератор промптов для интерактивных игр и заданий: 13 типов, 30 предметов, русский и белорусский языки. Автор — Ирина Гаевская."/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3RVNV79RDG"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-3RVNV79RDG');
+</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l9 11-9 11L3 12z' fill='%23e11d48'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg-main: #c8e6c9;
+  --paper: #ffffff;
+  --paper-deep: #f1f5f9;
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --flag-red: #e11d48;
+  --flag-red-deep: #be123c;
+  --leaf: #0d9488;
+  --leaf-bright: #14b8a6;
+  --amber: #d97706;
+  --amber-soft: #fbbf24;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-main);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  line-height: 1.6;
+  padding: 10px;
+}
+::selection { background: rgba(13, 148, 136, 0.25); }
+.bg-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.bg-layer::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 520px 520px at -160px -160px, rgba(13, 148, 136, 0.15), transparent),
+    radial-gradient(ellipse 460px 460px at calc(100% + 160px) 33%, rgba(217, 119, 6, 0.1), transparent),
+    radial-gradient(ellipse 520px 380px at 25% 100%, rgba(225, 29, 72, 0.08), transparent);
+}
+.bg-layer::after {
+  content: ''; position: absolute; inset: 0; opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='36' viewBox='0 0 72 36'%3E%3Cpath d='M36 3l13 15-13 15-13-15z' fill='none' stroke='%23e11d48' stroke-width='1.6'/%3E%3Crect x='2' y='13' width='9' height='9' transform='rotate(45 6.5 17.5)' fill='%23e11d48'/%3E%3Crect x='61' y='13' width='9' height='9' transform='rotate(45 65.5 17.5)' fill='%23e11d48'/%3E%3C/svg%3E");
+  background-size: 72px 36px;
+}
+.ornament {
+  height: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M12 0l6 6-6 6-6-6z' fill='%23e11d48'/%3E%3C/svg%3E");
+  background-size: 24px 12px;
+  background-repeat: repeat-x;
+}
+.paper {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px -5px rgba(15, 23, 42, 0.06);
+}
+.paper-ruled::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 2.4rem; width: 1.5px;
+  background: rgba(225, 29, 72, 0.15); pointer-events: none;
+}
+.paper-holes::after {
+  content: ''; position: absolute; left: 0.55rem; top: 0; bottom: 0; width: 1rem; pointer-events: none;
+  background-image:
+    radial-gradient(circle at 50% 10%, rgba(15, 23, 42, 0.15) 0 0.26rem, rgba(15, 23, 42, 0.05) 0.34rem, transparent 0.46rem),
+    radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.15) 0 0.26rem, rgba(15, 23, 42, 0.05) 0.34rem, transparent 0.46rem),
+    radial-gradient(circle at 50% 90%, rgba(15, 23, 42, 0.15) 0 0.26rem, rgba(15, 23, 42, 0.05) 0.34rem, transparent 0.46rem);
+  background-repeat: no-repeat;
+}
+.container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; position: relative; z-index: 1; }
+@media (min-width: 640px) { .container { padding: 0 1.5rem; } }
+header.paper { margin-top: 1.5rem; overflow: hidden; }
+.header-grid { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 1024px) { .header-grid { grid-template-columns: 1.15fr 0.85fr; } }
+.header-left { padding: 1.5rem; }
+@media (min-width: 640px) { .header-left { padding: 2rem; } }
+.header-tag { display: inline-flex; align-items: center; gap: 0.625rem; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; color: var(--ink-soft); }
+.header-flag-emoji { font-size: 18px; line-height: 1; }
+h1 { margin-top: 0.75rem; font-family: 'Yeseva One', Georgia, serif; font-size: 1.85rem; line-height: 1.1; color: var(--ink); }
+@media (min-width: 640px) { h1 { font-size: 2.45rem; } }
+h1 .accent { color: var(--flag-red); position: relative; display: inline-block; }
+h1 .accent::after {
+  content: ''; position: absolute; bottom: -6px; left: 0; right: 0; height: 8px;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 8' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 6C30 2 62 2 118 5' stroke='%23e11d48' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+  background-size: 100% 100%;
+}
+.header-desc { margin-top: 0.875rem; max-width: 32rem; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+.header-desc strong { font-weight: 600; color: var(--ink); }
+.header-right {
+  display: flex; flex-direction: column; gap: 1.25rem; padding: 1.5rem;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: var(--ink);
+}
+@media (min-width: 640px) { .header-right { padding: 1.75rem; } }
+@media (min-width: 1024px) {
+  .header-right { border-left: 1px solid #e2e8f0; border-top: none; border-radius: 0 11px 11px 0; }
+}
+.author-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.22em; color: var(--amber); }
+.author-name { margin-top: 0.375rem; font-family: 'Yeseva One', Georgia, serif; font-size: 1.45rem; line-height: 1.2; color: var(--ink); }
+.author-desc { margin-top: 0.25rem; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+.links-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.22em; color: var(--ink-soft); }
+.links-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.375rem; }
+.link-btn {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem; border: 1px solid #e2e8f0;
+  background: var(--paper-deep); color: var(--ink);
+  font-size: 11.5px; font-weight: 600; line-height: 1.2;
+  text-decoration: none; transition: all 0.2s;
+}
+.link-btn:hover { transform: translateY(-2px); border-color: #cbd5e1; background: #e2e8f0; box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.1); }
+.link-btn.current { border-color: var(--leaf); background: rgba(13, 148, 136, 0.1); color: var(--leaf); }
+.link-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.workflow { margin-top: 1.5rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background: #ffffff; padding: 1rem 1.25rem; }
+.workflow ol { display: flex; flex-direction: column; gap: 0.75rem; list-style: none; }
+@media (min-width: 640px) { .workflow ol { flex-direction: row; align-items: center; } }
+.workflow li { display: flex; align-items: center; gap: 0.75rem; }
+@media (min-width: 640px) { .workflow li { flex: 1; } }
+.workflow .step-num { font-family: 'Yeseva One', Georgia, serif; font-size: 1.5rem; line-height: 1; color: var(--amber); }
+.workflow .step-text { font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--ink); }
+.workflow .step-arrow { display: none; margin-left: auto; color: #cbd5e1; }
+@media (min-width: 640px) { .workflow .step-arrow { display: block; } }
+.main-grid { margin-top: 1.5rem; display: grid; gap: 1.5rem; align-items: start; }
+@media (min-width: 1024px) { .main-grid { grid-template-columns: minmax(0,1fr) 400px; } }
+form.paper { overflow: hidden; }
+.section { padding: 1.5rem 1.25rem; }
+@media (min-width: 640px) { .section { padding: 1.5rem 1.75rem; padding-left: 3.5rem; } }
+.section + .section { border-top: 1px dashed #e2e8f0; }
+.section-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.section-num {
+  display: flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; flex-shrink: 0;
+  border: 2px solid rgba(225, 29, 72, 0.3); background: rgba(225, 29, 72, 0.05);
+  border-radius: 0.375rem; font-family: 'Yeseva One', Georgia, serif; font-size: 0.875rem;
+  color: var(--flag-red); transform: rotate(-3deg);
+  transition: transform 0.3s;
+}
+.section-header:hover .section-num { transform: rotate(0deg); }
+.section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink); }
+@media (min-width: 640px) { .section-title { font-size: 14px; } }
+.section-line { height: 1px; flex: 1; background: #e2e8f0; }
+.field-group { margin-bottom: 1rem; }
+.field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.375rem; }
+.field-label-text { font-size: 13px; font-weight: 700; color: var(--ink); }
+.field-hint { font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+.fields-2col { display: grid; gap: 1rem; }
+@media (min-width: 640px) { .fields-2col { grid-template-columns: 1fr 1fr; } }
+.input, .textarea, .select {
+  width: 100%; padding: 0.625rem 0.875rem;
+  border: 2px solid #e2e8f0; border-radius: 0.5rem;
+  background: #ffffff; color: var(--ink);
+  font-family: inherit; font-size: 15px;
+  outline: none; transition: all 0.2s;
+}
+.input:focus, .textarea:focus, .select:focus { border-color: var(--leaf); background: #ffffff; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12); }
+.textarea { min-height: 6rem; resize: vertical; line-height: 1.6; }
+.select { appearance: none; padding-right: 2.4rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.8rem center; }
+.segmented { display: flex; border-radius: 0.5rem; border: 1px solid #e2e8f0; background: var(--paper-deep); padding: 0.25rem; }
+.segmented button, .segmented label {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.5rem 0.75rem; border-radius: 0.375rem;
+  font-size: 14px; font-weight: 600; color: var(--ink-soft);
+  background: transparent; border: none; cursor: pointer;
+  transition: all 0.2s;
+}
+.segmented input[type="radio"] { display: none; }
+.segmented input[type="radio"]:checked + span,
+.segmented button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
+.grade-grid { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.grade-btn {
+  height: 2.25rem; min-width: 2.25rem; flex: 1;
+  border: 1.5px solid #e2e8f0; border-radius: 0.5rem;
+  background: #ffffff; color: var(--ink);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s;
+}
+.grade-btn:hover { transform: translateY(-2px); border-color: #cbd5e1; }
+.grade-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2); }
+.mode-cards { display: grid; gap: 0.5rem; }
+@media (min-width: 640px) { .mode-cards { grid-template-columns: 1fr 1fr; } }
+.mode-card {
+  padding: 0.875rem; border: 2px solid #e2e8f0;
+  border-radius: 0.5rem; background: #ffffff;
+  cursor: pointer; text-align: left; transition: all 0.2s;
+}
+.mode-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.1); }
+.mode-card[aria-pressed="true"] { border-color: var(--leaf); background: rgba(13, 148, 136, 0.06); }
+.mode-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.mode-card-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+.mode-card-check {
+  width: 18px; height: 18px; border-radius: 50%; border: 2px solid #cbd5e1;
+  background: white; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.mode-card[aria-pressed="true"] .mode-card-check { border-color: var(--leaf); background: var(--leaf); color: white; }
+.mode-card-desc { margin-top: 0.25rem; font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
+.style-cards { display: grid; gap: 0.5rem; }
+@media (min-width: 640px) { .style-cards { grid-template-columns: 1fr 1fr; } }
+.style-card {
+  padding: 0.75rem 0.875rem; border: 2px solid #e2e8f0;
+  border-radius: 0.5rem; background: #ffffff;
+  cursor: pointer; text-align: left; transition: all 0.2s;
+}
+.style-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.1); }
+.style-card[aria-pressed="true"] { border-color: var(--leaf); background: rgba(13, 148, 136, 0.06); }
+.style-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.style-card-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+.style-card-check {
+  width: 18px; height: 18px; border-radius: 50%; border: 2px solid #cbd5e1;
+  background: white; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.style-card[aria-pressed="true"] .style-card-check { border-color: var(--leaf); background: var(--leaf); color: white; }
+.style-card-desc { margin-top: 0.125rem; font-size: 12px; line-height: 1.35; color: var(--ink-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.75rem; border: 1.5px solid #e2e8f0;
+  border-radius: 0.5rem; background: #ffffff;
+  color: var(--ink); font-size: 13px; font-weight: 500; line-height: 1.2;
+  cursor: pointer; transition: all 0.2s; text-align: left;
+}
+.chip:hover { transform: translateY(-2px); box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.1); }
+.chip-check {
+  width: 16px; height: 16px; flex-shrink: 0; border-radius: 5px;
+  border: 1.5px solid #cbd5e1; background: #ffffff;
+  display: flex; align-items: center; justify-content: center;
+  color: transparent; transition: all 0.2s;
+}
+.chip[aria-pressed="true"].chip-red { border-color: var(--flag-red); background: var(--flag-red); color: white; box-shadow: 0 6px 16px -6px rgba(225, 29, 72, 0.4); }
+.chip[aria-pressed="true"].chip-green { border-color: var(--leaf); background: var(--leaf); color: white; box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.4); }
+.chip[aria-pressed="true"].chip-amber { border-color: var(--amber); background: var(--amber); color: white; box-shadow: 0 6px 16px -6px rgba(217, 119, 6, 0.4); }
+.chip[aria-pressed="true"] .chip-check { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.2); color: white; }
+.chip[aria-pressed="true"] .chip-check svg { transform: scale(1); }
+.chip .chip-check svg { transform: scale(0.5); opacity: 0; transition: all 0.2s; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.625rem; align-items: center; padding: 1.25rem; border-top: 1px dashed #e2e8f0; }
+@media (min-width: 640px) { .actions { padding: 1.25rem 1.75rem; padding-left: 3.5rem; } }
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.75rem 1.25rem; border: none; border-radius: 0.5rem;
+  background: var(--flag-red); color: white;
+  font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  cursor: pointer; box-shadow: 0 8px 20px -6px rgba(225, 29, 72, 0.4);
+  transition: all 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); background: var(--flag-red-deep); box-shadow: 0 12px 28px -6px rgba(225, 29, 72, 0.5); }
+.btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.625rem 1rem; border: 2px solid #e2e8f0; border-radius: 0.5rem;
+  background: #ffffff; color: var(--ink-soft);
+  font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.btn-secondary:hover { transform: translateY(-2px); border-color: #cbd5e1; color: var(--ink); background: var(--paper-deep); }
+.actions-hint { font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+@media (min-width: 640px) { .actions-hint { margin-left: auto; } }
+.preview-panel {
+  position: relative; border-radius: 0.75rem; overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1);
+}
+@media (min-width: 1024px) { .preview-panel { position: sticky; top: 1.25rem; } }
+.preview-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; }
+.preview-title { font-family: 'Yeseva One', Georgia, serif; font-size: 1.125rem; line-height: 1; color: var(--ink); }
+.preview-sub { margin-top: 0.25rem; font-size: 11px; color: var(--ink-soft); }
+.preview-live {
+  display: inline-flex; align-items: center; gap: 0.375rem;
+  padding: 0.25rem 0.625rem; border-radius: 999px;
+  border: 1px solid rgba(20, 184, 166, 0.3); background: rgba(20, 184, 166, 0.1);
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em;
+  color: var(--leaf);
+}
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); animation: live-pulse 2.2s infinite; }
+@keyframes live-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.45); } 70% { box-shadow: 0 0 0 6px rgba(20, 184, 166, 0); } }
+.preview-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+.stat { padding: 0.5rem 0.75rem; background: #ffffff; }
+.stat-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+.stat-value { font-family: 'Yeseva One', Georgia, serif; font-size: 1rem; line-height: 1.2; color: var(--ink); }
+.stat-value.accent { color: var(--flag-red); }
+.preview-warnings { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.preview-warnings:empty { display: none; }
+.warning {
+  display: flex; align-items: flex-start; gap: 0.5rem;
+  padding: 0.5rem 0.75rem; border-radius: 0.5rem;
+  font-size: 11.5px; font-weight: 500; line-height: 1.35;
+}
+.warning.red { border: 1px solid rgba(225, 29, 72, 0.3); background: rgba(225, 29, 72, 0.05); color: #9f1239; }
+.warning.amber { border: 1px solid rgba(217, 119, 6, 0.3); background: rgba(217, 119, 6, 0.05); color: #92400e; }
+.preview-content {
+  max-height: 50vh; overflow-y: auto; padding: 0.875rem 1rem;
+  scrollbar-width: thin; scrollbar-color: rgba(217, 119, 6, 0.45) #f1f5f9;
+}
+@media (min-width: 1024px) { .preview-content { max-height: 42vh; } }
+.preview-content::-webkit-scrollbar { width: 8px; }
+.preview-content::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.4); border-radius: 999px; }
+.preview-content::-webkit-scrollbar-track { background: #f1f5f9; }
+.prompt-lead { white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; line-height: 1.6; color: #b45309; }
+.prompt-section { margin-top: 1rem; }
+.prompt-section:first-child { margin-top: 0; }
+.prompt-section-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.375rem; }
+.prompt-section-diamond { width: 8px; height: 8px; background: var(--flag-red); transform: rotate(45deg); }
+.prompt-section-title { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: var(--flag-red); }
+.prompt-section-line { height: 1px; flex: 1; background: #e2e8f0; }
+.prompt-section-body { white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.6; color: var(--ink); }
+.preview-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.875rem; border-top: 1px solid #e2e8f0; }
+.preview-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.625rem 0.75rem; border: none; border-radius: 0.5rem;
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.preview-btn:hover { transform: translateY(-2px); }
+.preview-btn.copy { background: var(--amber); color: white; box-shadow: 0 8px 20px -6px rgba(217, 119, 6, 0.4); }
+.preview-btn.copy:hover { background: #b45309; }
+.preview-btn.copy.copied { background: var(--leaf); color: white; }
+.preview-btn.qwen { background: var(--leaf); color: white; box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.4); }
+.preview-btn.qwen:hover { background: #0f766e; }
+.preview-btn.deepseek { background: var(--ink); color: white; box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.4); }
+.preview-btn.deepseek:hover { background: #1e293b; }
+.preview-btn.txt { background: transparent; border: 1px solid #e2e8f0; color: var(--ink-soft); font-size: 12px; }
+.preview-btn.txt:hover { background: #f8fafc; color: var(--ink); }
+.download-section { margin-top: 2rem; overflow: hidden; }
+.download-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 1.5rem 1.25rem 0; }
+@media (min-width: 640px) { .download-head { padding: 1.5rem 1.75rem 0; } }
+.download-head h2 { font-family: 'Yeseva One', Georgia, serif; font-size: 1.25rem; color: var(--ink); }
+@media (min-width: 640px) { .download-head h2 { font-size: 1.5rem; } }
+.download-desc { padding: 0.5rem 1.25rem 0; max-width: 48rem; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+@media (min-width: 640px) { .download-desc { padding: 0.5rem 1.75rem 0; } }
+.download-desc code { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--paper-deep); padding: 0.125rem 0.375rem; border-radius: 0.25rem; color: var(--ink); }
+.download-grid { display: grid; gap: 1.25rem; padding: 1rem 1.25rem 1.5rem; }
+@media (min-width: 640px) { .download-grid { padding: 1rem 1.75rem 1.5rem; } }
+@media (min-width: 1024px) { .download-grid { grid-template-columns: 1fr 300px; } }
+.download-textarea {
+  height: 14rem; width: 100%; resize: vertical;
+  padding: 0.875rem; border: 2px solid #e2e8f0; border-radius: 0.5rem;
+  background: #ffffff; color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5;
+  outline: none; transition: all 0.2s;
+}
+.download-textarea:focus { border-color: var(--leaf); background: #ffffff; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12); }
+.download-meta { margin-top: 0.375rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+.download-clear { font-weight: 600; color: var(--flag-red); background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.download-clear:hover { color: var(--flag-red-deep); }
+.download-actions { display: flex; flex-direction: column; gap: 0.625rem; }
+.download-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.75rem 1rem; border-radius: 0.5rem;
+  font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.download-btn:hover { transform: translateY(-2px); }
+.download-btn.primary { background: var(--leaf); color: white; border: none; box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.4); }
+.download-btn.primary:hover { background: #0f766e; }
+.download-btn.secondary { background: #ffffff; color: var(--ink-soft); border: 2px solid #e2e8f0; }
+.download-btn.secondary:hover { border-color: #cbd5e1; color: var(--ink); background: var(--paper-deep); }
+.download-tip { margin-top: 0.25rem; padding: 0.875rem; border: 1px solid #e2e8f0; background: var(--paper-deep); border-radius: 0.5rem; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+.download-tip strong { font-weight: 700; color: var(--ink); }
+.download-tip kbd { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 0.125rem 0.375rem; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 0.25rem; }
+.tip-box {
+  background: linear-gradient(135deg, rgba(240, 253, 250, 0.95) 0%, rgba(204, 251, 241, 0.95) 100%);
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-size: 13px;
+  border-left: 4px solid var(--leaf);
+  font-weight: 600;
+  color: #134e4a;
+}
+.tip-box a { color: #134e4a; font-weight: bold; text-decoration: underline; }
+.tip-box.amber {
+  background: linear-gradient(135deg, rgba(255, 236, 210, 0.95) 0%, rgba(252, 182, 159, 0.95) 100%);
+  border-left-color: var(--amber);
+  color: #92400e;
+}
+.tip-box.amber a { color: #92400e; }
+footer { margin-top: 3rem; position: relative; z-index: 1; }
+footer .footer-inner { border-top: 1px solid #e2e8f0; background: #ffffff; }
+.footer-content { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.75rem 1rem; text-align: center; }
+.footer-flag-emoji { font-size: 32px; line-height: 1; }
+.footer-author { font-size: 14px; font-weight: 600; color: var(--ink); }
+.footer-tagline { font-size: 12px; color: var(--ink-soft); }
+.footer-links { margin-top: 0.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; }
+.footer-links a { font-size: 11.5px; font-weight: 500; color: var(--ink-soft); text-decoration: none; transition: all 0.2s; }
+.footer-links a:hover { color: var(--flag-red); text-decoration: underline; text-underline-offset: 4px; }
+.toasts { position: fixed; top: 1rem; right: 1rem; z-index: 100; display: flex; flex-direction: column; gap: 0.5rem; width: min(92vw, 350px); }
+.toast {
+  display: flex; align-items: flex-start; gap: 0.625rem;
+  padding: 0.75rem 1rem; border-radius: 0.5rem;
+  font-size: 13px; font-weight: 600; line-height: 1.35;
+  box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.15);
+  animation: toast-in 0.3s cubic-bezier(0.2,0.9,0.3,1.3) both;
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(-12px) scale(0.96); } to { opacity: 1; transform: none; } }
+.toast.success { border: 1px solid rgba(13, 148, 136, 0.3); background: #f0fdfa; color: #134e4a; }
+.toast.error { border: 1px solid rgba(225, 29, 72, 0.3); background: #fff1f2; color: #9f1239; }
+.toast.info { border: 1px solid rgba(217, 119, 6, 0.3); background: #fffbeb; color: #92400e; }
+.icon { width: 16px; height: 16px; flex-shrink: 0; }
+.icon-sm { width: 14px; height: 14px; flex-shrink: 0; }
+.icon-lg { width: 18px; height: 18px; flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+}
+@media (max-width: 768px) {
+  body { padding: 5px; }
+  .container { padding: 0 0.5rem; }
+  h1 { font-size: 1.5rem; }
+  .section { padding: 1.25rem 1rem; }
+}
+</style>
 </head>
 <body>
+<div class="bg-layer"></div>
+<div class="toasts" id="toasts"></div>
+<div class="ornament"></div>
+<div class="container">
+  <header class="paper">
+    <div class="ornament"></div>
+    <div class="header-grid">
+      <div class="header-left">
+        <div class="header-tag">
+          <span class="header-flag-emoji">🇧🇾</span>
+          Республика Беларусь · 1–11 классы
+        </div>
+        <h1>Помощник <span class="accent">учителя</span> Беларуси</h1>
+        <p class="header-desc">
+          Генератор промптов для <strong>интерактивных заданий и игр</strong>: отметьте параметры — и получите готовый технический запрос для нейросети.
+        </p>
+      </div>
+      <div class="header-right">
+        <div>
+          <div class="author-label">Автор проекта</div>
+          <div class="author-name">Ирина Гаевская</div>
+          <div class="author-desc">учитель начальных классов · автор генераторов «План-конспект», «Рабочий лист», «Наглядный материал» и «Интерактив»</div>
+        </div>
+        <div>
+          <div class="links-title">Инструменты и ресурсы</div>
+          <div class="links-grid" style="margin-top:0.5rem">
+            <a class="link-btn" href="https://t.me/pervyy_zvonok_by" target="_blank" rel="noopener"><span class="link-dot" style="background:#0088cc"></span>Телеграм</a>
+            <a class="link-btn" href="https://sites.google.com/view/irynahayeuskaya/главная-страница" target="_blank" rel="noopener"><span class="link-dot" style="background:#673AB7"></span>Цифровой портфель</a>
+            <a class="link-btn" href="https://irynah2022-arch.github.io/my.generator.bel/" target="_blank" rel="noopener"><span class="link-dot" style="background:#2196F3"></span>План-конспект</a>
+            <a class="link-btn" href="https://irynah2022-arch.github.io/generator-list/" target="_blank" rel="noopener"><span class="link-dot" style="background:#8BC34A"></span>Рабочий лист</a>
+            <a class="link-btn" href="https://irynah2022-arch.github.io/generator-vizual/" target="_blank" rel="noopener"><span class="link-dot" style="background:#FF9800"></span>Наглядный материал</a>
+            <a class="link-btn current" href="#" onclick="return false"><span class="link-dot" style="background:#FF5722"></span>Интерактив ✓</a>
+            <a class="link-btn" href="https://e-padruchnik.adu.by/" target="_blank" rel="noopener"><span class="link-dot" style="background:#475569"></span>Учебники</a>
+            <a class="link-btn" href="https://eior.by/" target="_blank" rel="noopener"><span class="link-dot" style="background:#0d9488"></span>EIOR.by</a>
+            <a class="link-btn" href="https://gamma.app/ru" target="_blank" rel="noopener"><span class="link-dot" style="background:#FF5722"></span>Gamma</a>
+            <a class="link-btn" href="https://learningapps.org/" target="_blank" rel="noopener"><span class="link-dot" style="background:#E91E63"></span>LearningApps</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
 
-  <div class="top-bar">
-    <div class="author-signature">
-      <div>Ирина Гаевская,</div>
-      <div>учитель начальных классов, Беларусь 🇧🇾</div>
-    </div>
-    <div class="action-buttons">
-      <button style="background:#0088cc;" onclick="window.open('https://t.me/pervyy_zvonok_by', '_blank')">
-        <svg style="vertical-align:middle; margin-right:5px;" width="16" height="16" viewBox="0 0 24 24" fill="white">
-          <path d="M20.66 3.89C20.42 3.39 19.97 3.05 19.44 2.98C18.19 2.82 11.43 2.78 6.74 6.14C2.8 8.96 1.66 11.77 1.4 12.36C1.1 13.06 1.27 13.62 1.72 14C1.97 14.21 3.43 15.33 4.82 16.26C5.98 17.04 7.13 17.49 8.06 17.82C9.9 18.46 10.59 18.41 11.22 18.04C11.95 17.61 13.57 16.01 15.64 14.25C16.14 13.82 17.54 12.59 18.67 11.61C18.94 11.38 19.47 11.19 19.8 11.32C20.13 11.44 20.27 11.87 20.12 12.27C19.7 13.36 18.51 16.34 17.85 17.96C17.05 19.91 16.36 20.88 15.66 21.5C14.69 22.36 13.78 22.73 12.8 22.87C11.19 23.1 9.54 22.78 7.93 22.07C4.53 20.57 2.5 17.97 2.12 17.47C0.84 15.81 0.25 14.03 0.41 12.18C0.69 9.02 2.43 5.85 5.61 3.64C8.48 1.64 11.75 0.99 14.86 1.07C18.12 1.16 20.9 2.38 20.66 3.89Z"/>
-        </svg>
-        Телеграм
-      </button>
-      <button style="background:#673AB7;" onclick="window.open('https://sites.google.com/view/irynahayeuskaya/%D0%B3%D0%BB%D0%B0%D0%B2%D0%BD%D0%B0%D1%8F-%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0', '_blank')">Цифровой портфель</button>
-      <button style="background:#2196F3;" onclick="window.open('https://irynah2022-arch.github.io/my.generator.bel/', '_blank')">План-конспект урока</button>
-      <button style="background:#8BC34A;" onclick="window.open('https://irynah2022-arch.github.io/generator-list/', '_blank')">Рабочий лист</button>
-      <button style="background:#FF9800;" onclick="window.open('https://irynah2022-arch.github.io/generator-vizual/', '_blank')">Наглядный материал</button>
-      <button style="background:#FF5722;" onclick="window.open('https://irynah2022-arch.github.io/generator_interactiv/', '_blank')">Интерактив</button>
-      <button style="background:#009688;" onclick="window.open('https://eior.by/obrazovanie/obshchee-srednee/index.php', '_blank')">EIOR.by</button>
-      <button style="background:#795548;" onclick="window.open('https://e-padruchnik.adu.by/', '_blank')">Электронные учебники</button>
-      <button style="background:#FF5722;" onclick="window.open('https://gamma.app/ru', '_blank')">Gamma</button>
-      <button style="background:#E91E63;" onclick="window.open('https://learningapps.org/', '_blank')">LearningApps</button>
-    </div>
+  <div class="workflow">
+    <ol>
+      <li><span class="step-num">1</span><span class="step-text">Заполните параметры игры</span><svg class="step-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></li>
+      <li><span class="step-num">2</span><span class="step-text">Скопируйте готовый промпт</span><svg class="step-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></li>
+      <li><span class="step-num">3</span><span class="step-text">Вставьте в Qwen или DeepSeek</span><svg class="step-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></li>
+      <li><span class="step-num">4</span><span class="step-text">Скачайте HTML и откройте</span></li>
+    </ol>
   </div>
 
-  <div class="container">
-    <h1>🎮 Помощник учителя Беларуси — генератор промптов<br>для интерактивных заданий</h1>
-    <p style="text-align:center; color:#666; margin-bottom:20px;">
-      Создайте яркое, красочное интерактивное задание за 3 минуты!
+  <div class="main-grid">
+    <form class="paper paper-ruled paper-holes" id="mainForm" onsubmit="return false">
+      <div class="section">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <span class="section-title">Задание</span>
+          <span class="section-line"></span>
+        </div>
+        <div class="fields-2col">
+          <div class="field-group">
+            <div class="field-label"><span class="field-label-text">Язык задания</span></div>
+            <div class="segmented" id="langSegmented">
+              <button type="button" data-value="ru" aria-pressed="true">Русский язык</button>
+              <button type="button" data-value="be" aria-pressed="false">Беларуская мова</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-label"><span class="field-label-text">Класс</span><span class="field-hint" id="gradeHint">1 класс</span></div>
+            <div class="grade-grid" id="gradeGrid"></div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span class="field-label-text">Предмет</span><span class="field-hint">30 предметов школьной программы РБ</span></div>
+          <select class="select" id="subject">
+            <option value="bel_mova">Беларуская мова</option>
+            <option value="bel_lit">Беларуская літаратура</option>
+            <option value="obuch_chtenie">Обучение грамоте (чтение)</option>
+            <option value="obuch_pismo">Обучение грамоте (письмо)</option>
+            <option value="rus_yaz">Русский язык</option>
+            <option value="rus_lit">Русская литература</option>
+            <option value="angl_yaz">Английский язык</option>
+            <option value="nem_yaz">Немецкий язык</option>
+            <option value="matem">Математика</option>
+            <option value="chel_mir">Человек и мир</option>
+            <option value="izo">Изобразительное искусство</option>
+            <option value="trud">Трудовое обучение</option>
+            <option value="muzyka">Музыка</option>
+            <option value="informatika">Информатика</option>
+            <option value="vsem_ist">Всемирная история</option>
+            <option value="ist_bel_context">История Беларуси в контексте всемирной истории</option>
+            <option value="ist_bel">История Беларуси</option>
+            <option value="obshestvo">Обществоведение</option>
+            <option value="geografiya">География</option>
+            <option value="biologiya">Биология</option>
+            <option value="fizika">Физика</option>
+            <option value="astronomiya">Астрономия</option>
+            <option value="himiya">Химия</option>
+            <option value="iskusstvo">Искусство</option>
+            <option value="cherchenie">Черчение</option>
+            <option value="obzh">Основы безопасности жизнедеятельности</option>
+            <option value="fizkultura">Физическая культура и здоровье</option>
+            <option value="dopriziv">Допризывная подготовка</option>
+            <option value="medpodgotovka">Медицинская подготовка</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span class="field-label-text">Тема задания *</span></div>
+          <input class="input" id="topic" placeholder="Например: Безударные гласные, Сложение и вычитание, Животные Беларуси">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <span class="section-title">Режим и тип задания</span>
+          <span class="section-line"></span>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span class="field-label-text">Режим работы</span></div>
+          <div class="mode-cards" id="modeCards">
+            <button type="button" class="mode-card" data-value="manual" aria-pressed="true">
+              <div class="mode-card-head"><span class="mode-card-title">🎯 Ручной выбор</span><span class="mode-card-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span></div>
+              <div class="mode-card-desc">Вы сами выбираете тип интерактивного задания из списка ниже</div>
+            </button>
+            <button type="button" class="mode-card" data-value="auto" aria-pressed="false">
+              <div class="mode-card-head"><span class="mode-card-title">🌟 Автовыбор</span><span class="mode-card-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span></div>
+              <div class="mode-card-desc">ИИ проанализирует текст из учебника и сам определит лучший тип задания</div>
+            </button>
+          </div>
+        </div>
+        <div class="field-group" id="typeField">
+          <div class="field-label"><span class="field-label-text">Тип интерактивного задания</span><span class="field-hint">выберите один</span></div>
+          <div class="chips" id="typeChips">
+            <button type="button" class="chip chip-red" data-value="click"><span>🖱️ Кликни и выбери</span></button>
+            <button type="button" class="chip chip-red" data-value="drag_drop"><span>✋ Перетащи элементы</span></button>
+            <button type="button" class="chip chip-red" data-value="type"><span>⌨️ Впиши ответ</span></button>
+            <button type="button" class="chip chip-red" data-value="true_false"><span>✅ Верно / Неверно</span></button>
+            <button type="button" class="chip chip-red" data-value="fill_blanks"><span>📝 Заполни пропуски</span></button>
+            <button type="button" class="chip chip-red" data-value="sequence"><span>🔢 Расставь по порядку</span></button>
+            <button type="button" class="chip chip-red" data-value="match"><span>🔗 Сопоставь пары</span></button>
+            <button type="button" class="chip chip-red" data-value="flashcards"><span>🃏 Карточки-памятки</span></button>
+            <button type="button" class="chip chip-red" data-value="sorting"><span>🧺 Сортировка по категориям</span></button>
+            <button type="button" class="chip chip-red" data-value="wheel"><span>🎡 Колесо фортуны</span></button>
+            <button type="button" class="chip chip-red" data-value="memory"><span>🧠 Найди пару (Memory)</span></button>
+            <button type="button" class="chip chip-red" data-value="odd_one"><span>🔍 Выбери лишнее</span></button>
+            <button type="button" class="chip chip-red" data-value="word_build"><span>🔤 Собери слово</span></button>
+            <button type="button" class="chip chip-red" data-value="correct"><span>✏️ Найди и исправь ошибку</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <span class="section-title">Контент</span>
+          <span class="section-line"></span>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span class="field-label-text">Текст из учебника или описание</span><span class="field-hint">необязательно</span></div>
+          <textarea class="textarea" id="exerciseText" placeholder="Например: Выберите слова с проверяемой безударной гласной: лесной, грибок, речка, морозный..."></textarea>
+        </div>
+        <div class="fields-2col">
+          <div class="field-group">
+            <div class="field-label"><span class="field-label-text">Сложность</span></div>
+            <div class="segmented" id="difficultySegmented">
+              <label><input type="radio" name="difficulty" value="easy"><span>🌱 Простой</span></label>
+              <label><input type="radio" name="difficulty" value="medium" checked><span>⚖️ Средний</span></label>
+              <label><input type="radio" name="difficulty" value="hard"><span>🔥 Сложный</span></label>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-label"><span class="field-label-text">Количество вопросов</span><span class="field-hint" id="countHint">1–2 кл.: 3–5</span></div>
+            <input class="input" type="number" id="questionCount" min="1" max="20" value="5">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <span class="section-title">Стиль оформления</span>
+          <span class="section-line"></span>
+        </div>
+        <div class="style-cards" id="styleCards">
+          <button type="button" class="style-card" data-value="pixar" aria-pressed="true">
+            <div class="style-card-head"><span class="style-card-title">🎬 Яркий, красочный</span><span class="style-card-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span></div>
+            <div class="style-card-desc">стиль Pixar: насыщенные цвета, эмодзи, градиенты</div>
+          </button>
+          <button type="button" class="style-card" data-value="school" aria-pressed="false">
+            <div class="style-card-head"><span class="style-card-title">📋 Школьная доска</span><span class="style-card-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span></div>
+            <div class="style-card-desc">тёмно-зелёная доска с «меловыми» надписями</div>
+          </button>
+          <button type="button" class="style-card" data-value="minimal" aria-pressed="false">
+            <div class="style-card-head"><span class="style-card-title">⬜ Минималистичный</span><span class="style-card-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span></div>
+            <div class="style-card-desc">чистый современный, спокойные тона</div>
+          </button>
+          <button type="button" class="style-card" data-value="nature" aria-pressed="false">
+            <div class="style-card-head"><span class="style-card-title">🌿 Природа Беларуси</span><span class="style-card-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span></div>
+            <div class="style-card-desc">зубр, аист, василёк, рожь, Беловежская пуща</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <span class="section-title">Настройки игры</span>
+          <span class="section-line"></span>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span class="field-label-text">Обратная связь</span></div>
+          <div class="chips" id="feedbackChips">
+            <button type="button" class="chip chip-green" data-value="correctFeedback"><span class="chip-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span>🟢 Правильный ответ зелёным</span></button>
+            <button type="button" class="chip chip-green" data-value="wrongFeedback"><span class="chip-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span>🔴 Неправильный ответ красным</span></button>
+            <button type="button" class="chip chip-green" data-value="summaryFeedback"><span class="chip-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span>📊 Итоговая сводка с ответами</span></button>
+            <button type="button" class="chip chip-green" data-value="motivational"><span class="chip-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span>🎉 Мотивирующий комментарий</span></button>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span class="field-label-text">Дополнительно</span></div>
+          <div class="chips" id="gameChips">
+            <button type="button" class="chip chip-amber" data-value="stopwatch"><span class="chip-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span>⏱️ Секундомер</span></button>
+            <button type="button" class="chip chip-amber" data-value="twoPlayers"><span class="chip-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span>👥 Игра на двоих (со счётом)</span></button>
+            <button type="button" class="chip chip-amber" data-value="replay"><span class="chip-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span>🔄 Кнопка «Играть заново»</span></button>
+            <button type="button" class="chip chip-amber" data-value="progress"><span class="chip-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span>📈 Прогресс (вопрос 3 из 5)</span></button>
+            <button type="button" class="chip chip-amber" data-value="sounds"><span class="chip-check"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span>🔊 Звук (правильно/неправильно)</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="generateBtn">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 13.8 7.2 18.5 9 13.8 10.8 12 15.5 10.2 10.8 5.5 9 10.2 7.2z"/><path d="m19 14.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/><path d="M5 17v4M3 19h4"/></svg>
+          Сгенерировать промпт
+        </button>
+        <button type="button" class="btn-secondary" id="resetBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H8.5l-5-5a2 2 0 0 1 0-2.8l8.2-8.2a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L11 20"/><path d="m6 12 6 6"/></svg>
+          Очистить форму
+        </button>
+        <span class="actions-hint">Промпт справа обновляется автоматически</span>
+      </div>
+    </form>
+
+    <aside class="preview-panel" id="previewPanel">
+      <div class="preview-head">
+        <div>
+          <div class="preview-title">Промпт для ИИ</div>
+          <div class="preview-sub">Qwen, DeepSeek (или других нейросетей)</div>
+        </div>
+        <span class="preview-live"><span class="live-dot"></span>live</span>
+      </div>
+      <div class="preview-stats" id="previewStats"></div>
+      <div class="preview-warnings" id="previewWarnings"></div>
+      <div class="preview-content" id="previewContent"></div>
+      <div class="preview-actions">
+        <button type="button" class="preview-btn copy" id="copyBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Скопировать
+        </button>
+        <button type="button" class="preview-btn qwen" id="openQwenBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8.5 4h7"/><path d="M9 13h.01M15 13h.01M9 17h6"/></svg>
+          Открыть Qwen
+        </button>
+        <button type="button" class="preview-btn deepseek" id="openDeepseekBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/><path d="M2 17c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/><path d="M2 7c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/></svg>
+          Открыть DeepSeek
+        </button>
+        <button type="button" class="preview-btn txt" id="downloadTxtBtn">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+          Скачать промпт (.txt)
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <section class="paper download-section">
+    <div class="download-head">
+      <span class="section-num" style="border-color:rgba(13,148,136,0.3);background:rgba(13,148,136,0.06);color:var(--leaf)">✓</span>
+      <h2>Финальный шаг — скачать готовую игру</h2>
+    </div>
+    <p class="download-desc">
+      Когда нейросеть выдаст HTML-код игры, вставьте его сюда. Файл скачается под именем <code>интерактив-….html</code> — откройте двойным кликом, работает без интернета, с флешки.
     </p>
-
-    <!-- Режим работы -->
-    <div class="mode-selector">
-      <h2>🔄 Выберите режим работы:</h2>
-      <div class="mode-option selected" onclick="selectMode('manual')">
-        <input type="radio" name="mode" value="manual" id="modeManual" checked>
-        <label for="modeManual"><strong>Режим 1: Ручной выбор</strong> — вы сами выбираете тип задания</label>
-      </div>
-      <div class="mode-option" onclick="selectMode('auto')">
-        <input type="radio" name="mode" value="auto" id="modeAuto">
-        <label for="modeAuto"><strong>Режим 2: Автовыбор 🌟</strong> — ИИ проанализирует текст из учебника и сам определит лучший тип задания</label>
-      </div>
-    </div>
-
-    <div class="steps-container">
-      <!-- Шаг 1: Основа задания -->
-      <div class="step active" id="step1">
-        <h2>🎯 Шаг 1: Основа задания</h2>
-        
-        <label for="language">🔤 Язык задания:</label>
-        <select id="language">
-          <option value="ru">Русский</option>
-          <option value="be">Беларуская мова</option>
-        </select>
-
-        <label for="subject">📚 Предмет:</label>
-        <select id="subject">
-          <option value="bel_mova">Беларуская мова</option>
-          <option value="bel_lit">Беларуская літаратура</option>
-          <option value="obuch_chtenie">Обучение грамоте (чтение)</option>
-          <option value="obuch_pismo">Обучение грамоте (письмо)</option>
-          <option value="rus_yaz">Русский язык</option>
-          <option value="rus_lit">Русская литература</option>
-          <option value="angl_yaz">Английский язык</option>
-          <option value="nem_yaz">Немецкий язык</option>
-          <option value="matem">Математика</option>
-          <option value="chel_mir">Человек и мир</option>
-          <option value="izo">Изобразительное искусство</option>
-          <option value="trud">Трудовое обучение</option>
-          <option value="muzyka">Музыка</option>
-          <option value="informatika">Информатика</option>
-          <option value="vsem_ist">Всемирная история</option>
-          <option value="ist_bel_context">История Беларуси в контексте всемирной истории</option>
-          <option value="ist_bel">История Беларуси</option>
-          <option value="obshestvo">Обществоведение</option>
-          <option value="geografiya">География</option>
-          <option value="biologiya">Биология</option>
-          <option value="fizika">Физика</option>
-          <option value="astronomiya">Астрономия</option>
-          <option value="himiya">Химия</option>
-          <option value="iskusstvo">Искусство</option>
-          <option value="cherchenie">Черчение</option>
-          <option value="obzh">Основы безопасности жизнедеятельности</option>
-          <option value="fizkultura">Физическая культура и здоровье</option>
-          <option value="dopriziv">Допризывная подготовка</option>
-          <option value="medpodgotovka">Медицинская подготовка</option>
-        </select>
-
-        <label for="grade">🎓 Класс:</label>
-        <select id="grade">
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-          <option value="11">11</option>
-        </select>
-
-        <label for="topic">📌 Тема задания:</label>
-        <input type="text" id="topic" placeholder="Например: Безударные гласные, Сложение и вычитание, Животные Беларуси">
-
-        <div class="step-navigation">
-          <button class="step-btn step-btn-next" onclick="nextStep()">Далее →</button>
+    <div class="download-grid">
+      <div>
+        <textarea class="download-textarea" id="htmlCode" placeholder="<!DOCTYPE html>…вставьте сюда HTML, который сгенерировала нейросеть…" spellcheck="false"></textarea>
+        <div class="download-meta">
+          <span id="htmlMeta">Поле пока пустое</span>
+          <button type="button" class="download-clear" id="clearHtmlBtn" style="display:none">очистить поле</button>
         </div>
       </div>
-
-      <!-- Шаг 2: Интерактивность -->
-      <div class="step" id="step2">
-        <h2>🎮 Шаг 2: Тип интерактивного задания</h2>
-        
-        <label>Выберите один тип задания:</label>
-        <div class="radio-group">
-          <label class="radio-item"><input type="radio" name="interactionType" value="click" checked> Кликни и выбери</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="drag_drop"> Перетащи элементы</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="type"> Впиши ответ</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="true_false"> Верно / Неверно</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="fill_blanks"> Заполни пропуски</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="sequence"> Расставь по порядку</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="match"> Сопоставь пары (клик-клик)</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="flashcards"> Карточки для запоминания</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="sorting"> Сортировка по категориям</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="tic_tac_toe"> Крестики-нолики с вопросами</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="guess_word"> Угадай слово</label>
-          <label class="radio-item"><input type="radio" name="interactionType" value="correct"> Найди и исправь ошибку</label>
-        </div>
-
-        <div class="step-navigation">
-          <button class="step-btn step-btn-prev" onclick="prevStep()">← Назад</button>
-          <button class="step-btn step-btn-next" onclick="nextStep()">Далее →</button>
-        </div>
-      </div>
-
-      <!-- Шаг 3: Контент -->
-      <div class="step" id="step3">
-        <h2>📝 Шаг 3: Контент задания</h2>
-        
-        <label for="exerciseText">Вставьте текст из учебника или опишите задание:</label>
-        <textarea id="exerciseText" placeholder="Например: Выберите слова с проверяемой безударной гласной: лесной, грибок, речка, морозный..."></textarea>
-        <p style="font-size:13px; color:#666; margin-top:5px;">Это поле необязательное. Если оставить пустым, ИИ создаст задание по теме.</p>
-
-        <label for="difficulty">Уровень сложности задания:</label>
-        <select id="difficulty">
-          <option value="easy">Простой</option>
-          <option value="medium" selected>Средний</option>
-          <option value="hard">Сложный</option>
-        </select>
-
-        <div class="step-navigation">
-          <button class="step-btn step-btn-prev" onclick="prevStep()">← Назад</button>
-          <button class="step-btn step-btn-next" onclick="nextStep()">Далее →</button>
-        </div>
-      </div>
-
-      <!-- Шаг 4: Оформление -->
-      <div class="step" id="step4">
-        <h2>🎨 Шаг 4: Стиль оформления</h2>
-        
-        <label>Выберите один стиль:</label>
-        <div class="radio-group">
-          <label class="radio-item"><input type="radio" name="style" value="pixar" checked> Яркий, красочный</label>
-          <label class="radio-item"><input type="radio" name="style" value="school"> Школьная доска</label>
-          <label class="radio-item"><input type="radio" name="style" value="minimal"> Минималистичный</label>
-          <label class="radio-item"><input type="radio" name="style" value="nature"> Природа Беларуси</label>
-        </div>
-
-        <div class="step-navigation">
-          <button class="step-btn step-btn-prev" onclick="prevStep()">← Назад</button>
-          <button class="step-btn step-btn-next" onclick="nextStep()">Далее →</button>
-        </div>
-      </div>
-
-      <!-- Шаг 5: Настройки -->
-      <div class="step" id="step5">
-        <h2>✨ Шаг 5: Настройки игры</h2>
-        
-        <label>Обратная связь:</label>
-        <div class="checkbox-group">
-          <label class="checkbox-item"><input type="checkbox" id="correctFeedback" checked> Показывать правильный ответ зелёным цветом</label>
-          <label class="checkbox-item"><input type="checkbox" id="wrongFeedback" checked> Показывать неправильный ответ красным цветом</label>
-          <label class="checkbox-item"><input type="checkbox" id="summaryFeedback" checked> Показывать итоговую сводку с правильными ответами</label>
-          <label class="checkbox-item"><input type="checkbox" id="motivationalComment" checked> Добавить мотивирующий комментарий после выполнения всех заданий</label>
-        </div>
-
-        <label for="questionCount">Количество вопросов в игре:</label>
-        <input type="number" id="questionCount" min="1" max="20" value="5" style="width:100px;">
-
-        <label>Дополнительные настройки:</label>
-        <div class="checkbox-group">
-          <label class="checkbox-item"><input type="checkbox" id="stopwatch"> Добавить секундомер для замера времени выполнения всех заданий</label>
-          <label class="checkbox-item"><input type="checkbox" id="twoPlayers"> Игра на двоих (разделить поле на две команды с независимым появлением вопросов)</label>
-        </div>
-
-        <div class="step-navigation">
-          <button class="step-btn step-btn-prev" onclick="prevStep()">← Назад</button>
-          <button class="step-btn step-btn-finish" onclick="finishSteps()">Готово!</button>
-        </div>
-      </div>
-
-      <!-- Результат: кнопки генерации -->
-      <div class="step" id="stepResult" style="display:none;">
-        <h2>✅ Задание настроено! Теперь сгенерируйте промпт:</h2>
-        
-        <div class="button-group">
-          <button id="generateBtn" onclick="generatePrompt()">Сгенерировать промпт</button>
-          <button id="copyBtn" onclick="copyPrompt()" disabled>Скопировать</button>
-          <button id="openQwenBtn" onclick="openInQwen()" disabled>Открыть в Qwen</button>
-        </div>
-
-        <div id="promptOutput"></div>
-
-        <div class="step-navigation" style="margin-top:20px;">
-          <button class="step-btn step-btn-prev" onclick="resetSteps()">← Вернуться к настройке</button>
+      <div class="download-actions">
+        <button type="button" class="download-btn primary" id="downloadHtmlBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Скачать HTML-файл
+        </button>
+        <button type="button" class="download-btn secondary" id="previewHtmlBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          Предпросмотр игры
+        </button>
+        <div class="download-tip">
+          <strong>Совет:</strong> откройте файл двойным кликом — игра запустится в браузере. Для интерактивной доски: F11 (полный экран).
         </div>
       </div>
     </div>
+  </section>
+</div>
 
-    <div class="step-indicator">
-      <div class="step-dot active"></div>
-      <div class="step-dot"></div>
-      <div class="step-dot"></div>
-      <div class="step-dot"></div>
-      <div class="step-dot"></div>
+<footer>
+  <div class="ornament"></div>
+  <div class="footer-inner">
+    <div class="footer-content">
+      <span class="footer-flag-emoji">🇧🇾</span>
+      <p class="footer-author">© Ирина Гаевская, учитель начальных классов, Республика Беларусь 🇧🇾 · 2025</p>
+      <p class="footer-tagline">Интерактивные игры для вашего урока · сделано с любовью к школе</p>
+      <div class="footer-links">
+        <a href="https://t.me/pervyy_zvonok_by" target="_blank" rel="noopener">Телеграм</a>
+        <a href="https://sites.google.com/view/irynahayeuskaya/главная-страница" target="_blank" rel="noopener">Цифровой портфель</a>
+        <a href="https://irynah2022-arch.github.io/my.generator.bel/" target="_blank" rel="noopener">План-конспект</a>
+        <a href="https://irynah2022-arch.github.io/generator-list/" target="_blank" rel="noopener">Рабочий лист</a>
+        <a href="https://irynah2022-arch.github.io/generator-vizual/" target="_blank" rel="noopener">Наглядный материал</a>
+        <a href="https://irynah2022-arch.github.io/generator_interactiv/" target="_blank" rel="noopener">Интерактив</a>
+        <a href="https://e-padruchnik.adu.by/" target="_blank" rel="noopener">Учебники</a>
+        <a href="https://eior.by/" target="_blank" rel="noopener">EIOR.by</a>
+      </div>
     </div>
-
-    <footer>
-      © Ирина Гаевская, учитель начальных классов, Республика Беларусь
-    </footer>
   </div>
+</footer>
 
-  <script>
-    let currentStep = 1;
-    const totalSteps = 5;
-    let currentMode = 'manual'; // 'manual' или 'auto'
-    const stepDots = document.querySelectorAll('.step-dot');
+<script>
+const subjectsRU = {
+  bel_mova: "белорусскому языку", bel_lit: "белорусской литературе",
+  obuch_chtenie: "обучению грамоте (чтению)", obuch_pismo: "обучению грамоте (письму)",
+  rus_yaz: "русскому языку", rus_lit: "русской литературе",
+  angl_yaz: "английскому языку", nem_yaz: "немецкому языку",
+  matem: "математике", chel_mir: "человеку и миру",
+  izo: "изобразительному искусству", trud: "трудовому обучению",
+  muzyka: "музыке", informatika: "информатике",
+  vsem_ist: "всемирной истории", ist_bel_context: "истории Беларуси в контексте всемирной истории",
+  ist_bel: "истории Беларуси", obshestvo: "обществоведению",
+  geografiya: "географии", biologiya: "биологии",
+  fizika: "физике", astronomiya: "астрономии", himiya: "химии",
+  iskusstvo: "искусству", cherchenie: "черчению",
+  obzh: "основам безопасности жизнедеятельности",
+  fizkultura: "физической культуре и здоровью",
+  dopriziv: "допризывной подготовке", medpodgotovka: "медицинской подготовке"
+};
+const subjectsBE = {
+  bel_mova: "беларускай мове", bel_lit: "беларускай літаратуры",
+  obuch_chtenie: "навучанню грамаце (чытанню)", obuch_pismo: "навучанню грамаце (пісьму)",
+  rus_yaz: "рускай мове", rus_lit: "рускай літаратуры",
+  angl_yaz: "англійскай мове", nem_yaz: "нямецкай мове",
+  matem: "матэматыцы", chel_mir: "чалавеку і свету",
+  izo: "выяўленчаму мастацтву", trud: "працоўнаму навучанню",
+  muzyka: "музыцы", informatika: "інфарматыцы",
+  vsem_ist: "сусветнай гісторыі", ist_bel_context: "гісторыі Беларусі ў кантэксце сусветнай гісторыі",
+  ist_bel: "гісторыі Беларусі", obshestvo: "грамадазнаўству",
+  geografiya: "геаграфіі", biologiya: "біялогіі",
+  fizika: "фізіцы", astronomiya: "астраноміі", himiya: "хіміі",
+  iskusstvo: "мастацтву", cherchenie: "чарчэнню",
+  obzh: "асновам бяспекі жыццядзейнасці",
+  fizkultura: "фізічнай культуры і здароўю",
+  dopriziv: "дапрызванай падрыхтоўцы", medpodgotovka: "медыцынскай падрыхтоўцы"
+};
 
-    function selectMode(mode) {
-      currentMode = mode;
-      document.querySelectorAll('.mode-option').forEach(opt => opt.classList.remove('selected'));
-      if (mode === 'manual') {
-        document.querySelector('[for="modeManual"]').closest('.mode-option').classList.add('selected');
-      } else {
-        document.querySelector('[for="modeAuto"]').closest('.mode-option').classList.add('selected');
-      }
-      
-      // Обновляем шаг 2 в зависимости от режима
-      if (currentStep === 2) {
-        updateStep2ForMode();
-      }
-    }
+const interactionTypesRU = {
+  click: "Кликни и выбери правильный ответ из нескольких вариантов",
+  drag_drop: "Перетащи элементы в правильные места",
+  type: "Впиши правильный ответ в поле ввода",
+  true_false: "Отметь правильность утверждения кнопкой «Да» или «Нет»",
+  fill_blanks: "Заполни пропуски в тексте, вписав правильные слова",
+  sequence: "Расставь элементы в правильном хронологическом или логическом порядке",
+  match: "Сопоставь пары из двух колонок методом «клик-клик»",
+  flashcards: "Карточки для запоминания: при нажатии карточка переворачивается и показывает ответ",
+  sorting: "Размести элементы по категориям (в «корзины»)",
+  wheel: "Колесо фортуны: крутится и останавливается на секторе с вопросом",
+  memory: "Найди пару (Memory): карточки рубашкой вверх, переворачивай по две, ищи совпадения",
+  odd_one: "Выбери лишний элемент из четырёх (три подходят, один — нет)",
+  word_build: "Собери слово из перемешанных букв (анаграмма)",
+  correct: "Найди и исправь ошибки в тексте"
+};
+const interactionTypesBE = {
+  click: "Клікні і выберы правільны адказ з некалькіх варыянтаў",
+  drag_drop: "Перацягні элементы ў правільныя месцы",
+  type: "Упішы правільны адказ у поле ўводу",
+  true_false: "Адзнач правільнасць сцвярджэння кнопкай «Так» або «Не»",
+  fill_blanks: "Запоўні пропускі ў тэксце, упісаўшы правільныя словы",
+  sequence: "Размясці элементы ў правільным храналагічным або лагічным парадку",
+  match: "Суаднесі пары з дзвюх калонак метадам «клік-клік»",
+  flashcards: "Картачкі для запамінання: пры націску картачка пераварочваецца і паказвае адказ",
+  sorting: "Размясці элементы па катэгорыях (у «кошыкі»)",
+  wheel: "Кола фартуны: круціцца і спыняецца на сектары з пытаннем",
+  memory: "Знайдзі пару (Memory): картачкі кашуляй уверх, пераварочвай па дзве, шукай супадзенні",
+  odd_one: "Выберы лішні элемент з чатырох (тры падыходзяць, адзін — не)",
+  word_build: "Збяры слова з перамешаных літар (анаграма)",
+  correct: "Знайдзі і выпраў памылкі ў тэксце"
+};
 
-    function updateStep2ForMode() {
-      const step2Content = document.getElementById('step2');
-      if (currentMode === 'auto') {
-        step2Content.innerHTML = `
-          <h2>🎮 Шаг 2: Анализ текста</h2>
-          <p style="background:#e3f2fd; padding:15px; border-radius:10px; margin:15px 0;">
-            <strong>Режим автовыбора активирован 🌟</strong><br>
-            ИИ сам проанализирует ваш текст и определит оптимальный тип задания:<br>
-            • Викторина с выбором ответа<br>
-            • Заполни пропуски<br>
-            • Сопоставление пар<br>
-            • Верно/Неверно<br>
-            • Другие подходящие форматы
-          </p>
-          <div class="step-navigation">
-            <button class="step-btn step-btn-prev" onclick="prevStep()">← Назад</button>
-            <button class="step-btn step-btn-next" onclick="nextStep()">Далее →</button>
-          </div>
-        `;
-      } else {
-        step2Content.innerHTML = `
-          <h2>🎮 Шаг 2: Тип интерактивного задания</h2>
-          
-          <label>Выберите один тип задания:</label>
-          <div class="radio-group">
-            <label class="radio-item"><input type="radio" name="interactionType" value="click" checked> Кликни и выбери</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="drag_drop"> Перетащи элементы</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="type"> Впиши ответ</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="true_false"> Верно / Неверно</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="fill_blanks"> Заполни пропуски</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="sequence"> Расставь по порядку</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="match"> Сопоставь пары (клик-клик)</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="flashcards"> Карточки для запоминания</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="sorting"> Сортировка по категориям</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="tic_tac_toe"> Крестики-нолики с вопросами</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="guess_word"> Угадай слово</label>
-            <label class="radio-item"><input type="radio" name="interactionType" value="correct"> Найди и исправь ошибку</label>
-          </div>
+const stylesRU = {
+  pixar: "яркий, красочный стиль Pixar: насыщенные цвета (#FF6B9D, #FFD93D, #6BCBFF, #6BCB77), крупные дружелюбные персонажи, эмодзи, мягкие градиенты, объёмные тени",
+  school: "школьная доска тёмно-зелёного цвета (#2e5c4a) с «меловыми» белыми надписями, деревянная рамка, шрифт рукописный",
+  minimal: "минималистичный современный стиль: белый фон, спокойные тона, чёткая типографика, много воздуха",
+  nature: "природа Беларуси: зубр, аист (бусел), василёк, рожь, Беловежская пуща, река — с яркими сочными цветами"
+};
+const stylesBE = {
+  pixar: "яркі, красачны стыль Pixar: насычаныя колеры (#FF6B9D, #FFD93D, #6BCBFF, #6BCB77), буйныя дружалюбныя персанажы, эмодзі, мяккія градыенты, аб'ёмныя цені",
+  school: "школьная дошка цёмна-зялёнага колеру (#2e5c4a) з «крэйдавымі» белымі надпісамі, драўляная рамка, рукапісны шрыфт",
+  minimal: "мінімалістычны сучасны стыль: белы фон, спакойныя тоны, выразная тыпаграфіка, шмат паветра",
+  nature: "прырода Беларусі: зубр, бусел, васілёк, жыта, Белавежская пушча, рака — з яркімі сочнымі колерамі"
+};
 
-          <div class="step-navigation">
-            <button class="step-btn step-btn-prev" onclick="prevStep()">← Назад</button>
-            <button class="step-btn step-btn-next" onclick="nextStep()">Далее →</button>
-          </div>
-        `;
-      }
-    }
+const difficultiesRU = { easy: "простой", medium: "средний", hard: "сложный" };
+const difficultiesBE = { easy: "просты", medium: "сярэдні", hard: "складаны" };
 
-    function updateStepIndicator() {
-      stepDots.forEach((dot, index) => {
-        dot.classList.remove('active', 'completed');
-        if (index + 1 < currentStep) {
-          dot.classList.add('completed');
-        } else if (index + 1 === currentStep) {
-          dot.classList.add('active');
-        }
+const ageRulesRU = {
+  low: `**Возрастные требования (1–2 класс):**
+– Все элементы КРУПНЫЕ: кнопки и карточки минимум 120×120px, шрифт от 28px.
+– Для сортировки: максимум 2–3 категории, 6–8 элементов всего.
+– Для «угадай слово» и «собери слово»: только простые слова из 3–5 букв.
+– Для «найди пару» (Memory): максимум 6 пар (12 карточек).
+– Текст инструкций — 1 короткое предложение, крупно.
+– Много эмодзи и цветов, минимум текста.`,
+  mid: `**Возрастные требования (3–4 класс):**
+– Кнопки и элементы минимум 80×80px, шрифт от 22px.
+– Для сортировки: 3–4 категории, до 10 элементов.
+– Для «найди пару» (Memory): до 8 пар (16 карточек).
+– Можно использовать 2–3 предложения в инструкции.
+– Добавь элементы соревнования (очки, время).`,
+  high: `**Возрастные требования (5–11 класс):**
+– Стандартные размеры, шрифт от 18px.
+– До 5–6 категорий, до 15 элементов.
+– Для «найди пару» (Memory): до 12 пар.
+– Сложные формулировки, можно несколько заданий на один экран.
+– Уместен таймер и подсчёт очков.`
+};
+const ageRulesBE = {
+  low: `**Узроставыя патрабаванні (1–2 клас):**
+– Усе элементы БУЙНЫЯ: кнопкі і картачкі мінімум 120×120px, шрыфт ад 28px.
+– Для сарціравання: максімум 2–3 катэгорыі, 6–8 элементаў усяго.
+– Для «адгадай слова» і «збяры слова»: толькі простыя словы з 3–5 літар.
+– Для «знайдзі пару» (Memory): максімум 6 пар (12 картак).
+– Тэкст інструкцый — 1 кароткі сказ, буйна.
+– Шмат эмодзі і колераў, мінімум тэксту.`,
+  mid: `**Узроставыя патрабаванні (3–4 клас):**
+– Кнопкі і элементы мінімум 80×80px, шрыфт ад 22px.
+– Для сарціравання: 3–4 катэгорыі, да 10 элементаў.
+– Для «знайдзі пару» (Memory): да 8 пар (16 картак).
+– Можна выкарыстоўваць 2–3 сказы ў інструкцыі.
+– Дадай элементы спаборніцтва (балы, час).`,
+  high: `**Узроставыя патрабаванні (5–11 клас):**
+– Стандартныя памеры, шрыфт ад 18px.
+– Да 5–6 катэгорый, да 15 элементаў.
+– Для «знайдзі пару» (Memory): да 12 пар.
+– Складаныя фармулёўкі, можна некалькі заданняў на адзін экран.
+– Дарэчны таймер і падлік балаў.`
+};
+
+const STORAGE_KEY = "by-interactive-generator-v2";
+const DEFAULT_STATE = {
+  uiLanguage: 'ru', grade: 1, subject: 'bel_mova', topic: '',
+  mode: 'manual', interactionType: 'click',
+  exerciseText: '', difficulty: 'medium', questionCount: 5,
+  style: 'pixar',
+  feedback: ['correctFeedback', 'wrongFeedback', 'summaryFeedback', 'motivational'],
+  gameOptions: ['replay']
+};
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+  } catch {}
+  return { ...DEFAULT_STATE };
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+let lastPrompt = null;
+
+function showToast(msg, kind = "success") {
+  const container = document.getElementById("toasts");
+  const el = document.createElement("div");
+  el.className = `toast ${kind}`;
+  const icon = kind === "error"
+    ? '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>'
+    : '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+  el.innerHTML = icon + `<span>${msg}</span>`;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(-8px)"; el.style.transition = "all 0.3s"; setTimeout(() => el.remove(), 300); }, 3500);
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove(); return ok;
+    } catch { return false; }
+  }
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function getCheckedChips(containerId) {
+  return Array.from(document.querySelectorAll(`#${containerId} .chip[aria-pressed="true"]`)).map(c => c.dataset.value);
+}
+
+function buildPrompt() {
+  const lang = state.uiLanguage;
+  const subjectKey = state.subject;
+  const grade = state.grade;
+  const topic = state.topic.trim();
+  const exerciseText = state.exerciseText.trim();
+  const interactionType = state.interactionType;
+  const style = state.style;
+  const difficulty = state.difficulty;
+  const questionCount = state.questionCount;
+
+  let isBelarusian = false;
+  if (subjectKey === 'bel_mova' || subjectKey === 'bel_lit' || subjectKey === 'obuch_chtenie' || subjectKey === 'obuch_pismo') isBelarusian = true;
+  else if (subjectKey === 'rus_yaz' || subjectKey === 'rus_lit') isBelarusian = false;
+  else isBelarusian = (lang === 'be');
+
+  const subjectName = isBelarusian ? subjectsBE[subjectKey] : subjectsRU[subjectKey];
+  const feedback = state.feedback;
+  const gameOptions = state.gameOptions;
+
+  const ageGroup = grade <= 2 ? 'low' : (grade <= 4 ? 'mid' : 'high');
+  const ageRules = isBelarusian ? ageRulesBE[ageGroup] : ageRulesRU[ageGroup];
+
+  let intro = isBelarusian
+    ? `Ты — настаўнік-метадыст Рэспублікі Беларусь па ${subjectName} і вопытны распрацоўшчык адукацыйных гульняў.`
+    : `Ты — учитель-методист Республики Беларусь по ${subjectName} и опытный разработчик образовательных игр.`;
+
+  const languageInstruction = isBelarusian ? "Ствары на беларускай мове." : "Создай на русском языке.";
+
+  let prompt = `${intro} ${languageInstruction}\n`;
+
+  if (state.mode === 'auto' && exerciseText) {
+    prompt += isBelarusian
+      ? `**Рэжым аўтавыбару:** прааналізуй тэкст з падручніка і вызнач найлепшы тып інтэрактыўнага задання з гэтага спісу:\n– Віктарына з выбарам адказу\n– Запоўні прапускі\n– Суаднясі пары (клік-клік)\n– Верна/Няверна\n– Іншыя падыходныя фарматы.\n\n`
+      : `**Режим автовыбора:** проанализируй текст из учебника и определи лучший тип интерактивного задания из этого списка:\n– Викторина с выбором ответа\n– Заполни пропуски\n– Сопоставь пары (клик-клик)\n– Верно/Неверно\n– Другие подходящие форматы.\n\n`;
+  }
+
+  prompt += isBelarusian
+    ? `Ствары інтэрактыўную гульню для вучняў ${grade} класа на тэму «${topic || '[ТЭМА НЕ ЎКАЗАНА]'}».\n\n`
+    : `Создай интерактивную игру для учащихся ${grade} класса на тему «${topic || '[ТЕМА НЕ УКАЗАНА]'}».\n\n`;
+
+  if (exerciseText) {
+    prompt += isBelarusian
+      ? `Тэкст з падручніка:\n«${exerciseText}»\n\n`
+      : `Текст из учебника:\n«${exerciseText}»\n\n`;
+  }
+
+  if (state.mode === 'manual') {
+    prompt += isBelarusian
+      ? `Тып інтэрактыўнага задання: ${interactionTypesBE[interactionType]}.\n`
+      : `Тип интерактивного задания: ${interactionTypesRU[interactionType]}.\n`;
+  }
+
+  prompt += isBelarusian
+    ? `Стыль афармлення: ${stylesBE[style]}.\n`
+    : `Стиль оформления: ${stylesRU[style]}.\n`;
+  prompt += isBelarusian
+    ? `Узровень складанасці: ${difficultiesBE[difficulty]}.\n`
+    : `Уровень сложности: ${difficultiesRU[difficulty]}.\n`;
+  prompt += isBelarusian
+    ? `Колькасць пытанняў у гульні: ${questionCount}.\n\n`
+    : `Количество вопросов в игре: ${questionCount}.\n\n`;
+
+  prompt += ageRules + '\n\n';
+
+  prompt += isBelarusian
+    ? `**Развіваючая мэта:** у пачатку гульні (ці ў каментары для настаўніка) пакажы, які навык трэніруецца: запамінанне, прымяненне, аналіз ці хуткасць рэакцыі.\n\n`
+    : `**Развивающая цель:** в начале игры (или в комментарии для учителя) покажи, какой навык тренируется: запоминание, применение, анализ или скорость реакции.\n\n`;
+
+  if (gameOptions.includes('twoPlayers')) {
+    prompt += isBelarusian
+      ? `**Гульня для двух каманд:**\n– Падзялі поле на дзве часткі (левы/правы бок) з незалежным з'яўленнем пытанняў.\n– Вядзі ВІДЫМЫ ЛІК для кожнай каманды (напрыклад: «Каманда А: 3 | Каманда Б: 2»). За правільны адказ — +1 бал.\n– Пасля апошняга пытання пакажы ФИНАЛЬНЫ ЭКРАН ПЕРЕМОЖЦА: «Перамагла каманда А з лікам 5:3!» з канфеці.\n`
+      : `**Игра для двух команд:**\n– Раздели поле на две части (левый/правый бок) с независимым появлением вопросов.\n– Веди ВИДИМЫЙ СЧЁТ для каждой команды (например: «Команда А: 3 | Команда Б: 2»). За правильный ответ — +1 балл.\n– После последнего вопроса покажи ФИНАЛЬНЫЙ ЭКРАН ПОБЕДИТЕЛЯ: «Победила команда А со счётом 5:3!» с конфетти.\n`;
+  }
+
+  if (gameOptions.includes('stopwatch')) {
+    prompt += isBelarusian
+      ? `**Секундамер:** агульны час гульні, запускаецца з першым пытаннем, спыняецца пасля апошняга. Пакажы выніковы час на экран вынікаў. Пры гульні на двух — асобны час для кожнай каманды.\n`
+      : `**Секундомер:** общее время игры, запускается с первого вопроса, останавливается после последнего. Покажи итоговое время на экран результатов. При игре на двоих — отдельное время для каждой команды.\n`;
+  }
+
+  if (gameOptions.includes('progress')) {
+    prompt += isBelarusian
+      ? `**Прагрэс:** у верхняй частцы экрана паказвай «Пытанне 3 з 5» + прагрэс-бар.\n`
+      : `**Прогресс:** в верхней части экрана показывай «Вопрос 3 из 5» + прогресс-бар.\n`;
+  }
+
+  if (gameOptions.includes('sounds')) {
+    prompt += isBelarusian
+      ? `**Гук:** кароткі сігнал пры правільным адказе і іншы пры няправільным. Згенеруй гукі праз Web Audio API (без вонкавых файлаў!). Кнопка «🔇/🔊» для выключэння.\n`
+      : `**Звук:** короткий сигнал при правильном ответе и другой при неправильном. Сгенерируй звуки через Web Audio API (без внешних файлов!). Кнопка «🔇/🔊» для выключения.\n`;
+  }
+
+  if (gameOptions.includes('replay')) {
+    prompt += isBelarusian
+      ? `**Кнопка «Гуляць зноў»:** на экране вынікаў — буйная кнопка поўнага скіду гульні (пытанні, лік, час).\n`
+      : `**Кнопка «Играть заново»:** на экране результатов — крупная кнопка полного сброса игры (вопросы, счёт, время).\n`;
+  }
+
+  prompt += `\n`;
+
+  // КРИТИЧЕСКИ ВАЖНО: ЦИКЛ ВОПРОСОВ
+  prompt += isBelarusian
+    ? `**ЛОГІКА ГУЛЬНІ — КРЫТЫЧНА ВАЖНА:**\n`
+    : `**ЛОГИКА ИГРЫ — КРИТИЧЕСКИ ВАЖНО:**\n`;
+  prompt += isBelarusian
+    ? `– Ствары МАСІЎ з ${questionCount} пытанняў (аб'екты з палямі: пытанне, варыянты адказаў, правільны адказ).\n`
+    : `– Создай МАССИВ из ${questionCount} вопросов (объекты с полями: вопрос, варианты ответов, правильный ответ).\n`;
+  prompt += isBelarusian
+    ? `– Выкарыстоўвай зменную currentIndex для адсочвання бягучага пытання (пачынаецца з 0).\n`
+    : `– Используй переменную currentIndex для отслеживания текущего вопроса (начинается с 0).\n`;
+  prompt += isBelarusian
+    ? `– ПАСЛЯ АДКАЗУ на пытанне аўтаматычна паказвай НАСТУПНАЕ пытанне праз 1-2 секунды (або па кнопцы «Далей»). Гульня ПАВІННА ПРАЦЯГВАЦЦА да апошняга пытання!\n`
+    : `– ПОСЛЕ ОТВЕТА на вопрос автоматически показывай СЛЕДУЮЩИЙ вопрос через 1-2 секунды (или по кнопке «Далее»). Игра ДОЛЖНА ПРОДОЛЖАТЬСЯ до последнего вопроса!\n`;
+  prompt += isBelarusian
+    ? `– НЕ СПЫНЯЙ гульню пасля першага пытання! Гэта самая частая памылка.\n`
+    : `– НЕ ОСТАНАВЛИВАЙ игру после первого вопроса! Это самая частая ошибка.\n`;
+  prompt += isBelarusian
+    ? `– Пасля апошняга пытання — экран вынікаў (лік, правільныя/няправільныя адказы, кнопка «Гуляць зноў»).\n`
+    : `– После последнего вопроса — экран результатов (счёт, правильные/неправильные ответы, кнопка «Играть заново»).\n`;
+  prompt += isBelarusian
+    ? `– Прыклад структуры: const questions = [{q: "...", options: ["...", "..."], correct: 0}, ...];\n`
+    : `– Пример структуры: const questions = [{q: "...", options: ["...", "..."], correct: 0}, ...];\n`;
+  prompt += isBelarusian
+    ? `– Функцыя showQuestion(index) рэндэрыць пытанне па індэксе, функцыя checkAnswer() правярае адказ і выклікае showQuestion(currentIndex + 1).\n\n`
+    : `– Функция showQuestion(index) рендерит вопрос по индексу, функция checkAnswer() проверяет ответ и вызывает showQuestion(currentIndex + 1).\n\n`;
+
+  if (feedback.includes('correctFeedback')) {
+    prompt += isBelarusian
+      ? `– Калі вучань адказвае правільна: паказвай правільны адказ зялёным колерам, пасля чаго з'яўляецца наступнае пытанне.\n`
+      : `– Если ученик отвечает правильно: показывай правильный ответ зелёным цветом, после чего появляется следующий вопрос.\n`;
+  }
+  if (feedback.includes('wrongFeedback')) {
+    prompt += isBelarusian
+      ? `– Калі вучань адказвае няправільна: паказвай няправільны адказ чырвоным колерам, пасля чаго з'яўляецца наступнае пытанне.\n`
+      : `– Если ученик отвечает неправильно: показывай неправильный ответ красным цветом, после чего появляется следующий вопрос.\n`;
+  }
+  if (feedback.includes('summaryFeedback')) {
+    prompt += isBelarusian
+      ? `– Пасля апошняга пытання пакажы вынікі гульні з правільнымі адказамі для тых пытанняў, дзе былі памылкі.\n`
+      : `– После последнего вопроса покажи результаты игры с правильными ответами для тех вопросов, где были ошибки.\n`;
+  }
+  if (feedback.includes('motivational')) {
+    prompt += isBelarusian
+      ? `– Пасля выканання ўсіх заданняў дадай кароткі матывуючы каментар (напрыклад: «Малайчына! Ты цудоўна працаваў! 🎉», «Выдатна! Яшчэ крыху практыкі — і будзе ідэальна!»).\n`
+      : `– После выполнения всех заданий добавь короткий мотивирующий комментарий (например: «Молодец! Ты отлично справился! 🎉», «Отлично! Ещё немного практики — и будет идеально!»).\n`;
+  }
+
+  if (['type', 'fill_blanks', 'guess_word', 'correct', 'word_build'].includes(interactionType) || state.mode === 'auto') {
+    prompt += isBelarusian
+      ? `– **АЎТАПРАВЕРКА:** закладзі правільныя адказы ў код. Правярай без уліку рэгістра і лішніх прабелаў. Дазволь альтэрнатыўныя варыянты напісання (напрыклад: «лесной» і «лесны»). Пры няправільным адказе пакажы правільны.\n`
+      : `– **АВТОПРОВЕРКА:** заложите правильные ответы в код. Проверяй без учёта регистра и лишних пробелов. Допускай альтернативные варианты написания (например: «лесной» и «лесны»). При неправильном ответе покажи правильный.\n`;
+  }
+
+  prompt += `\n`;
+
+  prompt += isBelarusian
+    ? `**ВАЖНА! Увесь код павінен быць у АДЗІНЫМ HTML-ФАЙЛЕ без вонкавых залежнасцяў:**\n`
+    : `**ВАЖНО! Весь код должен быть в ОДНОМ HTML-ФАЙЛЕ без внешних зависимостей:**\n`;
+  prompt += isBelarusian
+    ? `– ЗАБАРАНЯЕЦЦА выкарыстоўваць <script src="..."> і <link href="..."> — НЕ выкарыстоўвай знешнія бібліятэкі (jQuery, Bootstrap і г.д.);\n`
+    : `– ЗАПРЕЩЕНО использовать <script src="..."> и <link href="..."> — НЕ используй внешние библиотеки (jQuery, Bootstrap и т.д.);\n`;
+  prompt += isBelarusian
+    ? `– Увесь CSS унутры тэга <style>, увесь JavaScript унутры тэга <script>;\n`
+    : `– Весь CSS внутри тега <style>, весь JavaScript внутри тега <script>;\n`;
+  prompt += isBelarusian
+    ? `– Выкарыстоўвай ТОЛЬКІ чысты JavaScript — гульня павінна адкрывацца падвойным клікам па файле .html, без інтэрнэту, з флэшкі.\n\n`
+    : `– Используй ТОЛЬКО чистый JavaScript — игра должна открываться двойным кликом по файлу .html, без интернета, с флешки.\n\n`;
+
+  prompt += isBelarusian
+    ? `**Памеры гульнявой вобласці:**\n– Гульня павінна цалкам змяшчацца на экране 16:9 (1280×720 пікселяў) БЕЗ пракруткі;\n– Усе кнопкі і элементы кіравання бачныя адразу;\n– Адаптуй памеры для дэсктопа і інтэрактыўнай дошкі (не толькі для мабільных).\n\n`
+    : `**Размеры игровой области:**\n– Игра должна полностью помещаться на экране 16:9 (1280×720 пикселей) БЕЗ прокрутки;\n– Все кнопки и элементы управления видны сразу;\n– Адаптируй размеры для десктопа и интерактивной доски (не только для мобильных).\n\n`;
+
+  prompt += isBelarusian
+    ? `**Даступнасць для інтэрактыўнай дошкі:**\n– Кнопкі і зоны націску мінімум 48×48px (лепш буйней);\n– Шрыфт інструкцый ад 24px;\n– Кантраст колераў не ніжэй 4.5:1 (тэкст чытаецца з задняй парты).\n\n`
+    : `**Доступность для интерактивной доски:**\n– Кнопки и зоны нажатия минимум 48×48px (лучше крупнее);\n– Шрифт инструкций от 24px;\n– Контраст цветов не ниже 4.5:1 (текст читается с задней парты).\n\n`;
+
+  if (interactionType === 'flashcards') {
+    prompt += isBelarusian
+      ? `**Картачкі для запамінання:**\n– Кожная картачка павінна мець НЕПРАЗРЫСТУЮ кашулю (пярэдні бок) з яркім фонам і эмодзі;\n– Задні бок (з адказам) — НЕПРАЗРЫСТЫ, белы фон, чорны тэкст;\n– Пры пераварочванні НЕ павінен быць бачны тэкст зваротнага боку праз рубашку;\n– Выкарыстоўвай CSS backface-visibility: hidden; для абодвух бакоў картачкі.\n\n`
+      : `**Карточки для запоминания:**\n– Каждая карточка должна иметь НЕПРОЗРАЧНУЮ рубашку (передний бок) с ярким фоном и эмодзи;\n– Задний бок (с ответом) — НЕПРОЗРАЧНЫЙ, белый фон, чёрный текст;\n– При переворачивании НЕ должен быть виден текст обратного бока через рубашку;\n– Используй CSS backface-visibility: hidden; для обеих сторон карточки.\n\n`;
+  }
+
+  if (interactionType === 'memory') {
+    prompt += isBelarusian
+      ? `**«Знайдзі пару» (Memory):**\n– Сетка картачак кашуляй уверх. Пры кліку картачка пераварочваецца.\n– Калі дзве адкрытыя картачкі супадаюць — яны застаюцца адкрытымі.\n– Калі не супадаюць — праз 1 секунду пераварочваюцца назад.\n– Лічыльнiк хадоў і знайденых пар.\n\n`
+      : `**«Найди пару» (Memory):**\n– Сетка карточек рубашкой вверх. При клике карточка переворачивается.\n– Если две открытые карточки совпадают — они остаются открытыми.\n– Если не совпадают — через 1 секунду переворачиваются назад.\n– Счётчик ходов и найденных пар.\n\n`;
+  }
+
+  if (interactionType === 'wheel') {
+    prompt += isBelarusian
+      ? `**«Кола фортуны»:**\n– Круговае кола з сектарамі (па колькасці пытанняў).\n– Кнопка «Круціць» запускае CSS-анімацыю вярчэння (transform: rotate) з выпадковым вуглом.\n– Пасля спынення — паказваецца пытанне з гэтага сектара.\n– Адказаныя сектары становяцца шэрымі.\n\n`
+      : `**«Колесо фортуны»:**\n– Круговое колесо с секторами (по количеству вопросов).\n– Кнопка «Крутить» запускает CSS-анимацию вращения (transform: rotate) со случайным углом.\n– После остановки — показывается вопрос из этого сектора.\n– Отвеченные секторы становятся серыми.\n\n`;
+  }
+
+  if (interactionType === 'odd_one') {
+    prompt += isBelarusian
+      ? `**«Выберы лішняе»:**\n– 4 элементы (тэкст або выявы), адзін не падыходзіць да астатніх.\n– Пры кліку на правільны (лішні) — зялёная падсветка + тлумачэнне, чаму ён лішні.\n– Пры кліку на няправільны — чырвоная падсветка + тлумачэнне, чаму ён падыходзіць.\n\n`
+      : `**«Выбери лишнее»:**\n– 4 элемента (текст или изображения), один не подходит к остальным.\n– При клике на правильный (лишний) — зелёная подсветка + объяснение, почему он лишний.\n– При клике на неправильный — красная подсветка + объяснение, почему он подходит.\n\n`;
+  }
+
+  if (interactionType === 'word_build') {
+    prompt += isBelarusian
+      ? `**«Сабяры слова» (анаграма):**\n– Літары слова перамешаныя і паказаныя як асобныя кнопкі.\n– Пры кліку на літару яна пераносіцца ў поле адказу.\n– Кнопка «Сцерці» для выдалення апошняй літары.\n– Пры правільным складанні — зялёная падсветка + наступнае слова.\n\n`
+      : `**«Собери слово» (анаграмма):**\n– Буквы слова перемешаны и показаны как отдельные кнопки.\n– При клике на букву она переносится в поле ответа.\n– Кнопка «Стереть» для удаления последней буквы.\n– При правильном составлении — зелёная подсветка + следующее слово.\n\n`;
+  }
+
+  prompt += isBelarusian
+    ? `**Змест гульні:**\n– У гульні НЕ ПАВІННА быць гатовых адказаў ці падказак у тэксце задання;\n– Усе прыклады і факты пра Беларусь павінны быць ДАКЛАДНЫМІ. НЕ ПІШЫ «беларускія падснежнікі» — гэта няправільна!\n– Мінімум тэксту — максімум сэнсу: іконкі, колер, ключавыя словы замест доўгіх тлумачэнняў.\n– Перад вывадам коду абавязкова ПРАТЭСЦІРУЙ логіку гульні ў сваёй галаве: правер, што пры правільным і няправільным адказе ўсё працуе як трэба, што гульня працягваецца пасля кожнага пытання.\n– Код павінен быць чыстым і добра пракаментаваным.\n– НЕ ТЛУМАЧ — адразу выдай толькі код.`
+    : `**Содержание игры:**\n– В игре НЕ ДОЛЖНО быть готовых ответов или подсказок в тексте задания;\n– Все примеры и факты о Беларуси должны быть ТОЧНЫМИ. НЕ ПИШИ «белорусские подснежники» — это некорректно!\n– Минимум текста — максимум смысла: иконки, цвет, ключевые слова вместо длинных объяснений.\n– Перед выводом кода обязательно ПРОТЕСТИРУЙ логику игры в своей голове: проверь, что при правильном и неправильном ответе всё работает как надо, что игра продолжается после каждого вопроса.\n– Код должен быть чистым и хорошо прокомментированным.\n– НЕ ОБЪЯСНЯЙ — сразу выдай только код.`;
+
+  return prompt;
+}
+
+function renderPreview() {
+  const prompt = buildPrompt();
+  lastPrompt = prompt;
+
+  const segs = [];
+  let cur = { type: "lead", body: [] };
+  prompt.split("\n").forEach(line => {
+    const m = line.match(/^\*\*(.+?):\*\*$/);
+    if (m) { segs.push(cur); cur = { type: "section", title: m[1], body: [] }; }
+    else cur.body.push(line);
+  });
+  segs.push(cur);
+
+  document.getElementById("previewContent").innerHTML = segs.filter(s => s.type === "section" || s.body.some(l => l.trim())).map(s => {
+    if (s.type === "lead") return `<div class="prompt-lead">${escapeHtml(s.body.join("\n"))}</div>`;
+    return `<div class="prompt-section">
+      <div class="prompt-section-head">
+        <span class="prompt-section-diamond"></span>
+        <span class="prompt-section-title">${escapeHtml(s.title)}</span>
+        <span class="prompt-section-line"></span>
+      </div>
+      <div class="prompt-section-body">${escapeHtml(s.body.join("\n"))}</div>
+    </div>`;
+  }).join("");
+
+  updateStats();
+}
+
+function updateStats() {
+  const chars = lastPrompt ? lastPrompt.length : 0;
+  const words = lastPrompt ? lastPrompt.split(/\s+/).filter(Boolean).length : 0;
+  const tokens = Math.round(chars / 3.3);
+
+  const typeLabel = state.mode === 'auto' ? 'авто' : (interactionTypesRU[state.interactionType] || '').split(' ').slice(0, 3).join(' ');
+
+  document.getElementById("previewStats").innerHTML = `
+    <div class="stat"><div class="stat-label">Тип</div><div class="stat-value accent">${escapeHtml(typeLabel)}</div></div>
+    <div class="stat"><div class="stat-label">Язык</div><div class="stat-value">${state.uiLanguage.toUpperCase()}</div></div>
+    <div class="stat"><div class="stat-label">Класс</div><div class="stat-value">${state.grade}</div></div>
+    <div class="stat"><div class="stat-label">Символов</div><div class="stat-value">${chars.toLocaleString("ru-RU")}</div></div>
+    <div class="stat"><div class="stat-label">Слов</div><div class="stat-value">${words.toLocaleString("ru-RU")}</div></div>
+    <div class="stat"><div class="stat-label">~Токенов</div><div class="stat-value">≈${tokens.toLocaleString("ru-RU")}</div></div>
+  `;
+
+  const warnings = [];
+  if (!state.topic.trim()) warnings.push({ kind: "red", text: "Тема задания не заполнена — обязательное поле." });
+  if (state.mode === 'auto' && !state.exerciseText.trim()) warnings.push({ kind: "amber", text: "Режим «Автовыбор» включён, но текст для анализа пуст — ИИ не сможет подобрать тип." });
+  if (state.grade <= 2 && state.questionCount > 8) warnings.push({ kind: "amber", text: `Для ${state.grade} класса ${state.questionCount} вопросов — многовато. Рекомендуется 3–5.` });
+  if (state.grade >= 5 && state.questionCount < 5) warnings.push({ kind: "amber", text: `Для ${state.grade} класса ${state.questionCount} вопросов — маловато. Рекомендуется 8–15.` });
+  document.getElementById("previewWarnings").innerHTML = warnings.map(w => `
+    <div class="warning ${w.kind}">
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-top:1px;flex-shrink:0"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>
+      <span>${w.text}</span>
+    </div>
+  `).join("");
+}
+
+function updateTypeFieldVisibility() {
+  document.getElementById('typeField').style.opacity = state.mode === 'auto' ? '0.4' : '1';
+  document.getElementById('typeField').style.pointerEvents = state.mode === 'auto' ? 'none' : 'auto';
+}
+
+function refresh() {
+  state.topic = document.getElementById('topic').value;
+  state.exerciseText = document.getElementById('exerciseText').value;
+  state.questionCount = Math.max(1, Math.min(20, parseInt(document.getElementById('questionCount').value) || 5));
+  saveState();
+  renderPreview();
+  updateTypeFieldVisibility();
+}
+
+async function copyPrompt() {
+  const text = lastPrompt;
+  if (!text) { showToast("Сначала сгенерируйте промпт!", 'error'); return; }
+  const ok = await copyText(text);
+  const btn = document.getElementById("copyBtn");
+  if (ok) {
+    btn.classList.add("copied");
+    btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg> Скопировано`;
+    setTimeout(() => {
+      btn.classList.remove("copied");
+      btn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Скопировать`;
+    }, 2200);
+    showToast(`Промпт скопирован (${text.length.toLocaleString("ru-RU")} символов)`);
+  } else {
+    showToast("Не удалось скопировать — выделите текст вручную", "error");
+  }
+}
+
+async function openInQwen() {
+  const text = lastPrompt;
+  if (!text) { showToast("Сначала сгенерируйте промпт!", 'error'); return; }
+  const ok = await copyText(text);
+  showToast(ok ? "Промпт скопирован — открываю Qwen…" : "Открываю Qwen (скопируйте промпт вручную)", ok ? "success" : "info");
+  setTimeout(() => window.open("https://chat.qwen.ai/", "_blank", "noopener"), 500);
+}
+
+async function openInDeepSeek() {
+  const text = lastPrompt;
+  if (!text) { showToast("Сначала сгенерируйте промпт!", 'error'); return; }
+  const ok = await copyText(text);
+  showToast(ok ? "Промпт скопирован — открываю DeepSeek…" : "Открываю DeepSeek (скопируйте промпт вручную)", ok ? "success" : "info");
+  setTimeout(() => window.open("https://chat.deepseek.com/", "_blank", "noopener"), 500);
+}
+
+function downloadPromptTxt() {
+  if (!lastPrompt) { showToast("Сначала сгенерируйте промпт!", "error"); return; }
+  downloadBlob(lastPrompt, `промпт-интерактив-${Date.now()}.txt`, "text/plain;charset=utf-8");
+  showToast("Файл с промптом скачан");
+}
+
+function downloadAsHTML() {
+  const htmlContent = document.getElementById('htmlCode').value.trim();
+  if (!htmlContent) { showToast("Сначала вставьте HTML-код, полученный от нейросети", 'error'); document.getElementById('htmlCode').focus(); return; }
+  if (!/<[a-z!]/i.test(htmlContent)) { showToast("Похоже, это не HTML-код — проверьте содержимое", 'error'); return; }
+  downloadBlob(htmlContent, `интерактив-${Date.now()}.html`, "text/html;charset=utf-8");
+  showToast("Файл скачан! Откройте двойным кликом");
+}
+
+function previewHtml() {
+  const code = document.getElementById("htmlCode").value.trim();
+  if (!code) { showToast("Сначала вставьте HTML-код", "error"); return; }
+  const blob = new Blob([code], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function init() {
+  document.querySelectorAll("#langSegmented button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.uiLanguage = btn.dataset.value;
+      document.querySelectorAll("#langSegmented button").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      saveState(); refresh();
+    });
+    btn.setAttribute("aria-pressed", btn.dataset.value === state.uiLanguage ? "true" : "false");
+  });
+
+  const gradeGrid = document.getElementById("gradeGrid");
+  for (let i = 1; i <= 11; i++) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "grade-btn"; btn.textContent = i;
+    btn.setAttribute("aria-pressed", i === state.grade ? "true" : "false");
+    btn.addEventListener("click", () => {
+      state.grade = i;
+      document.querySelectorAll(".grade-btn").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      document.getElementById("gradeHint").textContent = `${i} класс`;
+      const hint = document.getElementById('countHint');
+      if (i <= 2) hint.textContent = '1–2 кл.: 3–5';
+      else if (i <= 4) hint.textContent = '3–4 кл.: 5–8';
+      else hint.textContent = '5+ кл.: до 15';
+      saveState(); refresh();
+    });
+    gradeGrid.appendChild(btn);
+  }
+  document.getElementById("gradeHint").textContent = `${state.grade} класс`;
+  if (state.grade <= 2) document.getElementById('countHint').textContent = '1–2 кл.: 3–5';
+  else if (state.grade <= 4) document.getElementById('countHint').textContent = '3–4 кл.: 5–8';
+  else document.getElementById('countHint').textContent = '5+ кл.: до 15';
+
+  document.getElementById("subject").value = state.subject;
+  document.getElementById("subject").addEventListener("change", (e) => { state.subject = e.target.value; saveState(); refresh(); });
+
+  document.getElementById('topic').value = state.topic;
+  document.getElementById('topic').addEventListener("input", refresh);
+
+  document.querySelectorAll("#modeCards .mode-card").forEach(card => {
+    card.addEventListener("click", () => {
+      state.mode = card.dataset.value;
+      document.querySelectorAll("#modeCards .mode-card").forEach(c => c.setAttribute("aria-pressed", c === card ? "true" : "false"));
+      saveState(); refresh();
+    });
+    card.setAttribute("aria-pressed", card.dataset.value === state.mode ? "true" : "false");
+  });
+
+  document.querySelectorAll("#typeChips .chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      state.interactionType = chip.dataset.value;
+      document.querySelectorAll("#typeChips .chip").forEach(c => c.setAttribute("aria-pressed", c === chip ? "true" : "false"));
+      saveState(); refresh();
+    });
+    chip.setAttribute("aria-pressed", chip.dataset.value === state.interactionType ? "true" : "false");
+  });
+
+  document.getElementById('exerciseText').value = state.exerciseText;
+  document.getElementById('exerciseText').addEventListener("input", refresh);
+
+  document.querySelectorAll('input[name="difficulty"]').forEach(r => {
+    r.checked = (r.value === state.difficulty);
+    r.addEventListener('change', () => { state.difficulty = r.value; saveState(); refresh(); });
+  });
+
+  document.getElementById('questionCount').value = state.questionCount;
+  document.getElementById('questionCount').addEventListener("input", refresh);
+
+  document.querySelectorAll("#styleCards .style-card").forEach(card => {
+    card.addEventListener("click", () => {
+      state.style = card.dataset.value;
+      document.querySelectorAll("#styleCards .style-card").forEach(c => c.setAttribute("aria-pressed", c === card ? "true" : "false"));
+      saveState(); refresh();
+    });
+    card.setAttribute("aria-pressed", card.dataset.value === state.style ? "true" : "false");
+  });
+
+  [['feedbackChips', 'feedback'], ['gameChips', 'gameOptions']].forEach(([containerId, key]) => {
+    document.querySelectorAll(`#${containerId} .chip`).forEach(chip => {
+      const val = chip.dataset.value;
+      chip.setAttribute("aria-pressed", state[key].includes(val) ? "true" : "false");
+      chip.addEventListener("click", () => {
+        const pressed = chip.getAttribute("aria-pressed") === "true";
+        if (pressed) state[key] = state[key].filter(v => v !== val);
+        else state[key].push(val);
+        chip.setAttribute("aria-pressed", pressed ? "false" : "true");
+        saveState(); refresh();
       });
+    });
+  });
+
+  document.getElementById("generateBtn").addEventListener("click", () => {
+    if (!state.topic.trim()) {
+      showToast(state.uiLanguage === 'be' ? "Калі ласка, увядзіце тэму задання!" : "Введите тему задания!", "error");
+      document.getElementById('topic').focus();
+      return;
     }
+    refresh();
+    showToast("Промпт готов! Скопируйте и вставьте в нейросеть");
+    document.getElementById("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
-    function nextStep() {
-      if (currentStep < totalSteps) {
-        document.getElementById(`step${currentStep}`).classList.remove('active');
-        currentStep++;
-        document.getElementById(`step${currentStep}`).classList.add('active');
-        if (currentStep === 2) {
-          updateStep2ForMode();
-        }
-        updateStepIndicator();
-      }
-    }
+  document.getElementById("copyBtn").addEventListener("click", copyPrompt);
+  document.getElementById("openQwenBtn").addEventListener("click", openInQwen);
+  document.getElementById("openDeepseekBtn").addEventListener("click", openInDeepSeek);
+  document.getElementById("downloadTxtBtn").addEventListener("click", downloadPromptTxt);
+  document.getElementById("downloadHtmlBtn").addEventListener("click", downloadAsHTML);
+  document.getElementById("previewHtmlBtn").addEventListener("click", previewHtml);
 
-    function prevStep() {
-      if (currentStep > 1) {
-        document.getElementById(`step${currentStep}`).classList.remove('active');
-        currentStep--;
-        document.getElementById(`step${currentStep}`).classList.add('active');
-        if (currentStep === 2) {
-          updateStep2ForMode();
-        }
-        updateStepIndicator();
-      }
-    }
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!confirm('Очистить все поля формы?')) return;
+    state = { ...DEFAULT_STATE };
+    saveState();
+    document.getElementById('topic').value = '';
+    document.getElementById('exerciseText').value = '';
+    document.getElementById('questionCount').value = 5;
+    document.getElementById('subject').value = state.subject;
+    document.querySelectorAll("#langSegmented button").forEach(b => b.setAttribute("aria-pressed", b.dataset.value === 'ru' ? "true" : "false"));
+    document.querySelectorAll(".grade-btn").forEach((b, i) => b.setAttribute("aria-pressed", (i + 1) === 1 ? "true" : "false"));
+    document.getElementById("gradeHint").textContent = "1 класс";
+    document.getElementById('countHint').textContent = '1–2 кл.: 3–5';
+    document.querySelectorAll("#modeCards .mode-card").forEach(c => c.setAttribute("aria-pressed", c.dataset.value === 'manual' ? "true" : "false"));
+    document.querySelectorAll("#typeChips .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.value === 'click' ? "true" : "false"));
+    document.querySelectorAll('input[name="difficulty"]').forEach(r => r.checked = (r.value === 'medium'));
+    document.querySelectorAll("#styleCards .style-card").forEach(c => c.setAttribute("aria-pressed", c.dataset.value === 'pixar' ? "true" : "false"));
+    document.querySelectorAll("#feedbackChips .chip").forEach(c => c.setAttribute("aria-pressed", ["correctFeedback","wrongFeedback","summaryFeedback","motivational"].includes(c.dataset.value) ? "true" : "false"));
+    document.querySelectorAll("#gameChips .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.value === 'replay' ? "true" : "false"));
+    refresh();
+    showToast("Форма очищена", "info");
+  });
 
-    function finishSteps() {
-      document.getElementById(`step${currentStep}`).classList.remove('active');
-      document.getElementById('stepResult').style.display = 'block';
-      currentStep = 6;
-      updateStepIndicator();
-    }
+  const htmlCode = document.getElementById("htmlCode");
+  htmlCode.addEventListener("input", () => {
+    const v = htmlCode.value;
+    document.getElementById("htmlMeta").textContent = v.trim() ? `${v.length.toLocaleString("ru-RU")} символов HTML-кода` : "Поле пока пустое";
+    document.getElementById("clearHtmlBtn").style.display = v ? "block" : "none";
+  });
+  document.getElementById("clearHtmlBtn").addEventListener("click", () => { htmlCode.value = ""; htmlCode.dispatchEvent(new Event("input")); });
 
-    function resetSteps() {
-      document.getElementById('stepResult').style.display = 'none';
-      currentStep = 1;
-      document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
-      document.getElementById('step1').classList.add('active');
-      updateStepIndicator();
-    }
+  refresh();
+}
 
-    function generatePrompt() {
-      const lang = document.getElementById('language').value;
-      const subjectKey = document.getElementById('subject').value;
-      const grade = document.getElementById('grade').value;
-      const topic = document.getElementById('topic').value.trim();
-      const exerciseText = document.getElementById('exerciseText').value.trim();
-      const interactionType = document.querySelector('input[name="interactionType"]:checked')?.value || 'click';
-      const style = document.querySelector('input[name="style"]:checked')?.value || 'pixar';
-      const difficulty = document.getElementById('difficulty').value;
-      
-      const hasCorrectFeedback = document.getElementById('correctFeedback').checked;
-      const hasWrongFeedback = document.getElementById('wrongFeedback').checked;
-      const hasSummaryFeedback = document.getElementById('summaryFeedback').checked;
-      const hasMotivationalComment = document.getElementById('motivationalComment').checked;
-      const hasStopwatch = document.getElementById('stopwatch').checked;
-      const hasTwoPlayers = document.getElementById('twoPlayers').checked;
-      const questionCount = document.getElementById('questionCount').value;
-
-      if (!topic) {
-        alert(lang === 'be' ? "Калі ласка, увядзіце тэму задання." : "Пожалуйста, введите тему задания.");
-        return;
-      }
-
-      const subjectsRU = {
-        bel_mova: "белорусскому языку",
-        bel_lit: "белорусской литературе",
-        obuch_chtenie: "обучению грамоте (чтению)",
-        obuch_pismo: "обучению грамоте (письму)",
-        rus_yaz: "русскому языку",
-        rus_lit: "русской литературе",
-        angl_yaz: "английскому языку",
-        nem_yaz: "немецкому языку",
-        matem: "математике",
-        chel_mir: "человеку и миру",
-        izo: "изобразительному искусству",
-        trud: "трудовому обучению",
-        muzyka: "музыке",
-        informatika: "информатике",
-        vsem_ist: "всемирной истории",
-        ist_bel_context: "истории Беларуси в контексте всемирной истории",
-        ist_bel: "истории Беларуси",
-        obshestvo: "обществоведению",
-        geografiya: "географии",
-        biologiya: "биологии",
-        fizika: "физике",
-        astronomiya: "астрономии",
-        himiya: "химии",
-        iskusstvo: "искусству",
-        cherchenie: "черчению",
-        obzh: "основам безопасности жизнедеятельности",
-        fizkultura: "физической культуре и здоровью",
-        dopriziv: "допризывной подготовке",
-        medpodgotovka: "медицинской подготовке"
-      };
-      
-      const subjectsBE = {
-        bel_mova: "беларускай мове",
-        bel_lit: "беларускай літаратуры",
-        obuch_chtenie: "навучанню грамаце (чытанню)",
-        obuch_pismo: "навучанню грамаце (пісьму)",
-        rus_yaz: "рускай мове",
-        rus_lit: "рускай літаратуры",
-        angl_yaz: "англійскай мове",
-        nem_yaz: "нямецкай мове",
-        matem: "матэматыцы",
-        chel_mir: "чалавеку і свету",
-        izo: "выяўленчаму мастацтву",
-        trud: "працоўнаму навучанню",
-        muzyka: "музыцы",
-        informatika: "інфарматыцы",
-        vsem_ist: "сусветнай гісторыі",
-        ist_bel_context: "гісторыі Беларусі ў кантэксце сусветнай гісторыі",
-        ist_bel: "гісторыі Беларусі",
-        obshestvo: "грамадазнаўству",
-        geografiya: "геаграфіі",
-        biologiya: "біялогіі",
-        fizika: "фізіцы",
-        astronomiya: "астраноміі",
-        himiya: "хіміі",
-        iskusstvo: "мастацтву",
-        cherchenie: "чарчэнню",
-        obzh: "асновам бяспекі жыццядзейнасці",
-        fizkultura: "фізічнай культуры і здароўю",
-        dopriziv: "дапрызванай падрыхтоўцы",
-        medpodgotovka: "медыцынскай падрыхтоўцы"
-      };
-
-      let isBelarusian = false;
-      if (subjectKey === 'bel_mova' || subjectKey === 'bel_lit' || subjectKey === 'obuch_chtenie' || subjectKey === 'obuch_pismo') {
-        isBelarusian = true;
-      } else if (subjectKey === 'rus_yaz' || subjectKey === 'rus_lit') {
-        isBelarusian = false;
-      } else {
-        isBelarusian = (lang === 'be');
-      }
-
-      const subjectName = isBelarusian ? subjectsBE[subjectKey] : subjectsRU[subjectKey];
-
-      // ТОЧНАЯ ФОРМУЛИРОВКА КАК ВЫ ПРОСИЛИ
-      let intro = isBelarusian
-        ? `Ты — настаўнік-метадыст Рэспублікі Беларусь па ${subjectName} і вопытны распрацоўшчык адукацыйных гульняў.`
-        : `Ты — учитель-методист Республики Беларусь по ${subjectName} и опытный разработчик образовательных игр.`;
-
-      const languageInstruction = isBelarusian
-        ? "Ствары на беларускай мове."
-        : "Создай на русском языке.";
-
-      let prompt = `${intro} ${languageInstruction}\n`;
-
-      // Режим работы
-      if (currentMode === 'auto' && exerciseText) {
-        prompt += isBelarusian
-          ? `**Рэжым аўтавыбару:** прааналізуй тэкст з падручніка і вызнач найлепшы тып інтэрактыўнага задання з гэтага спісу:\n– Віктарына з выбарам адказу\n– Запоўні прапускі\n– Суаднясі пары (клік-клік)\n– Верна/Няверна\n– Іншыя падыходныя фарматы.\n`
-          : `**Режим автовыбора:** проанализируй текст из учебника и определи лучший тип интерактивного задания из этого списка:\n– Викторина с выбором ответа\n– Заполни пропуски\n– Сопоставь пары (клик-клик)\n– Верно/Неверно\n– Другие подходящие форматы.\n`;
-      }
-
-      prompt += isBelarusian
-        ? `Ствары інтэрактыўную гульню для вучняў ${grade} класа на тэму «${topic}».\n\n`
-        : `Создай интерактивную игру для учащихся ${grade} класса на тему «${topic}».\n\n`;
-
-      if (exerciseText) {
-        prompt += isBelarusian
-          ? `Тэкст з падручніка:\n«${exerciseText}»\n\n`
-          : `Текст из учебника:\n«${exerciseText}»\n\n`;
-      }
-
-      // Типы заданий
-      const interactionTypesBE = {
-        click: "Клікні і выберы правільны адказ з некалькіх варыянтаў",
-        drag_drop: "Перацягні элементы ў правільныя месцы",
-        type: "Упішы правільны адказ у поле ўводу",
-        true_false: "Адзнач правільнасць сцвярджэння кнопкай «Так» або «Не»",
-        fill_blanks: "Запоўні прапускі ў тэксце, упісаўшы правільныя словы",
-        sequence: "Размясці элементы ў правільным храналагічным або лагічным парадку",
-        match: "Суаднесі пары з дзвюх калонак метадам «клік-клік» (націсні на элемент у левай калонцы, затым на адпаведны ў правай — яны злучацца лініяй ці колерам)",
-        flashcards: "Картачкі для запамінання: пры націску картачка пераварочваецца і паказвае адказ",
-        sorting: "Размясці элементы па катэгорыях (у «кошыкі»)",
-        tic_tac_toe: "Гульня ў крыжыкі-нулікі: каб зрабіць ход, трэба адказаць на пытанне",
-        guess_word: "Адгадай слова па літарах ці апісанні (віселіца)",
-        correct: "Знайдзі і выпраў памылкі ў тэксце"
-      };
-      
-      const interactionTypesRU = {
-        click: "Кликни и выбери правильный ответ из нескольких вариантов",
-        drag_drop: "Перетащи элементы в правильные места",
-        type: "Впиши правильный ответ в поле ввода",
-        true_false: "Отметь правильность утверждения кнопкой «Да» или «Нет»",
-        fill_blanks: "Заполни пропуски в тексте, вписав правильные слова",
-        sequence: "Расставь элементы в правильном хронологическом или логическом порядке",
-        match: "Сопоставь пары из двух колонок методом «клик-клик» (нажми на элемент в левой колонке, затем на соответствующий в правой — они соединятся линией или цветом)",
-        flashcards: "Карточки для запоминания: при нажатии карточка переворачивается и показывает ответ",
-        sorting: "Размести элементы по категориям (в «корзины»)",
-        tic_tac_toe: "Игра в крестики-нолики: чтобы сделать ход, нужно ответить на вопрос",
-        guess_word: "Угадай слово по буквам или описанию (виселица)",
-        correct: "Найди и исправь ошибки в тексте"
-      };
-
-      if (currentMode === 'manual') {
-        prompt += isBelarusian
-          ? `Тып інтэрактыўнага задання: ${interactionTypesBE[interactionType]}.\n`
-          : `Тип интерактивного задания: ${interactionTypesRU[interactionType]}.\n`;
-      }
-
-      const stylesBE = {
-        pixar: "яркі, красачны стыль Піксар з насычанымі колерамі, вялікімі дружалюбнымі персанажамі, эмодзі і градыентамі",
-        school: "школьная дошка цёмна-зялёнага колеру з крэйдай",
-        minimal: "мінімалістычны сучасны стыль",
-        nature: "прырода Беларусі (лес, рэкі, жывёлы) з яркімі колерамі"
-      };
-      
-      const stylesRU = {
-        pixar: "яркий, красочный стиль Пиксар с насыщенными цветами, крупными дружелюбными персонажами, эмодзи и градиентами",
-        school: "школьная доска темно-зеленого цвета с мелом",
-        minimal: "минималистичный современный стиль",
-        nature: "природа Беларуси (лес, реки, животные) с яркими цветами"
-      };
-
-      prompt += isBelarusian
-        ? `Стыль афармлення: ${stylesBE[style]}.\n`
-        : `Стиль оформления: ${stylesRU[style]}.\n`;
-
-      const difficultiesBE = {
-        easy: "просты",
-        medium: "сярэдні",
-        hard: "складаны"
-      };
-      
-      const difficultiesRU = {
-        easy: "простой",
-        medium: "средний",
-        hard: "сложный"
-      };
-
-      prompt += isBelarusian
-        ? `Узровень складанасці: ${difficultiesBE[difficulty]}.\n`
-        : `Уровень сложности: ${difficultiesRU[difficulty]}.\n`;
-
-      prompt += isBelarusian
-        ? `Колькасць пытанняў у гульні: ${questionCount}.\n`
-        : `Количество вопросов в игре: ${questionCount}.\n`;
-
-      if (hasTwoPlayers) {
-        prompt += isBelarusian
-          ? `Гульня для двух каманд (падзялі поле на дзве часткі з незалежным з'яўленнем пытанняў для кожнай каманды).\n`
-          : `Игра для двух команд (раздели поле на две части с независимым появлением вопросов для каждой команды).\n`;
-      }
-
-      if (hasStopwatch) {
-        prompt += isBelarusian
-          ? `Дадай секундамер для замеру часу выканання ўсіх заданняў.\n`
-          : `Добавь секундомер для замера времени выполнения всех заданий.\n`;
-      }
-
-      prompt += `\n`;
-
-      prompt += isBelarusian
-        ? `**ЛОГІКА ГУЛЬНІ:**\n`
-        : `**ЛОГИКА ИГРЫ:**\n`;
-
-      if (hasCorrectFeedback) {
-        prompt += isBelarusian
-          ? `– Калі вучань адказвае правільна: паказвай правільны адказ зялёным колерам, пасля чаго з'яўляецца наступнае пытанне.\n`
-          : `– Если ученик отвечает правильно: показывай правильный ответ зелёным цветом, после чего появляется следующий вопрос.\n`;
-      }
-
-      if (hasWrongFeedback) {
-        prompt += isBelarusian
-          ? `– Калі вучань адказвае няправільна: паказвай няправільны адказ чырвоным колерам, пасля чаго з'яўляецца наступнае пытанне.\n`
-          : `– Если ученик отвечает неправильно: показывай неправильный ответ красным цветом, после чего появляется следующий вопрос.\n`;
-      }
-
-      if (hasSummaryFeedback) {
-        prompt += isBelarusian
-          ? `– Пасля апошняга пытання пакажы вынікі гульні з правільнымі адказамі для тых пытанняў, дзе былі памылкі.\n`
-          : `– После последнего вопроса покажи результаты игры с правильными ответами для тех вопросов, где были ошибки.\n`;
-      }
-
-      if (hasMotivationalComment) {
-        prompt += isBelarusian
-          ? `– Пасля выканання ўсіх заданняў дадай кароткі матывуючы каментар для вучня (напрыклад: "Малайцы! Ты маладзец!", "Аддзячна! Ты добра спрацаваў!").\n`
-          : `– После выполнения всех заданий добавь короткий мотивирующий комментарий для ученика (например: "Молодец! Ты отлично справился!", "Отлично! Ты хорошо потрудился!").\n`;
-      }
-
-      prompt += `\n`;
-
-      // === КРИТИЧЕСКИ ВАЖНО: ГАРАНТИЯ РАБОТОСПОСОБНОСТИ ===
-      prompt += isBelarusian
-        ? `– **ВАЖНА! Увесь код павінен быць у АДЗІНЫМ HTML-ФАЙЛЕ без вонкавых залежнасцяў:**\n`
-        : `– **ВАЖНО! Весь код должен быть в ОДНОМ HTML-ФАЙЛЕ без внешних зависимостей:**\n`;
-
-      prompt += isBelarusian
-        ? `  • ЗАБАРОНЯЕЦЦА выкарыстоўваць <script src=\"...\"> і <link href=\"...\"> — НЕ выкарыстоўвай знешнія бібліятэкі (jQuery, Bootstrap і г.д.);\n`
-        : `  • ЗАПРЕЩЕНО использовать <script src=\"...\"> и <link href=\"...\"> — НЕ используй внешние библиотеки (jQuery, Bootstrap и т.д.);\n`;
-
-      prompt += isBelarusian
-        ? `  • Увесь CSS павінен быць унутры тэга <style>;\n`
-        : `  • Весь CSS должен быть внутри тега <style>;\n`;
-
-      prompt += isBelarusian
-        ? `  • Увесь JavaScript павінен быць унутры тэга <script>;\n`
-        : `  • Весь JavaScript должен быть внутри тега <script>;\n`;
-
-      prompt += isBelarusian
-        ? `  • Выкарыстоўвай ТОЛЬКІ чысты JavaScript (без знешніх бібліятэк) — гэта дазволіць адкрыць гульню проста двойчы пстрыкнуўшы па файле .html;\n`
-        : `  • Используй ТОЛЬКО чистый JavaScript (без внешних библиотек) — это позволит открыть игру просто дважды кликнув по файлу .html;\n`;
-
-      prompt += isBelarusian
-        ? `  • Увесь код павінен быць у адным файле index.html — НЕ раздзяляй на асобныя файлы style.css і script.js;\n`
-        : `  • Весь код должен быть в одном файле index.html — НЕ разделяй на отдельные файлы style.css и script.js;\n`;
-
-      prompt += isBelarusian
-        ? `  • Файл павінен адкрывацца з флэшкі без інтэрнэту;\n`
-        : `  • Файл должен открываться с флешки без интернета;\n`;
-
-      prompt += `\n`;
-
-      prompt += isBelarusian
-        ? `– **Размеры ігравой вобласці:**\n`
-        : `– **Размеры игровой области:**\n`;
-
-      prompt += isBelarusian
-        ? `  • Гульня павінна цалкам змяшчацца на экране з суадносінам 16:9 (1280×720 пікселяў);\n`
-        : `  • Игра должна полностью помещаться на экране с соотношением 16:9 (1280×720 пикселей);\n`;
-
-      prompt += isBelarusian
-        ? `  • Усе кнопкі і элементы кіравання павінны быць бачныя без пракруткі;\n`
-        : `  • Все кнопки и элементы управления должны быть видны без прокрутки;\n`;
-
-      prompt += isBelarusian
-        ? `  • Адаптуй памеры элементаў для дэсктопа (не аптымізуй толькі для мабільных);\n`
-        : `  • Адаптируй размеры элементов для десктопа (не оптимизируй только для мобильных);\n`;
-
-      prompt += `\n`;
-
-      prompt += isBelarusian
-        ? `– **Картачкі для запамінання (калі выбраны гэты тып):**\n`
-        : `– **Карточки для запоминания (если выбран этот тип):**\n`;
-
-      prompt += isBelarusian
-        ? `  • Кожная картачка павінна мець НЕПРАЗРЫСТУЮ рубашку (пярэдні бок) з яркім фонам і эмодзі;\n`
-        : `  • Каждая карточка должна иметь НЕПРОЗРАЧНУЮ рубашку (передний бок) с ярким фоном и эмодзи;\n`;
-
-      prompt += isBelarusian
-        ? `  • Задні бок картачкі (з адказам) павінен быць НЕПРАЗРЫСТЫМ, з белым фонам і чорным тэкстам;\n`
-        : `  • Задний бок карточки (с ответом) должен быть НЕПРОЗРАЧНЫМ, с белым фоном и чёрным текстом;\n`;
-
-      prompt += isBelarusian
-        ? `  • Пры пераварочванні картачкі НЕ павінна быць бачна тэкст зваротнага боку праз рубашку;\n`
-        : `  • При переворачивании карточки НЕ должно быть видно текст обратного бока через рубашку;\n`;
-
-      prompt += isBelarusian
-        ? `  • Выкарыстоўвай CSS уласцівасць backface-visibility: hidden; для абедзвюх старонак картачкі;\n`
-        : `  • Используй CSS свойство backface-visibility: hidden; для обеих сторон карточки;\n`;
-
-      prompt += `\n`;
-
-      prompt += isBelarusian
-        ? `– **Змест гульні:**\n`
-        : `– **Содержание игры:**\n`;
-
-      prompt += isBelarusian
-        ? `  • У гульні НЕ ПАВІННА быць гатовых адказаў ці падказак у тэксце задання;\n`
-        : `  • В игре НЕ ДОЛЖНО быть готовых ответов или подсказок в тексте задания;\n`;
-
-      prompt += isBelarusian
-        ? `  • Усе прыклады і факты, звязаныя з Беларуссю, павінны быць дакладнымі. НЕ ПІШЫ «беларускія падснежнікі» — гэта няправільна!\n`
-        : `  • Все примеры и факты, связанные с Беларусью, должны быть точными. НЕ ПИШИ «белорусские подснежники» — это некорректно!\n`;
-
-      prompt += `\n`;
-
-      prompt += isBelarusian
-        ? `– **Мінімум тэксту — максімум сэнсу**: выкарыстоўвай іконкі, колеры і ключавыя словы замест доўгіх тлумачэнняў.\n`
-        : `– **Минимум текста — максимум смысла**: используй иконки, цвет и ключевые слова вместо длинных объяснений.\n`;
-
-      prompt += isBelarusian
-        ? `– Усе элементы павінны быць вялікімі і зручнымі для націскання на інтэрактыўнай дошцы.\n`
-        : `– Все элементы должны быть крупными и удобными для нажатия на интерактивной доске.\n`;
-
-      prompt += isBelarusian
-        ? `– Перад вывадам коду абавязкова ПРАТЭСЦІРУЙ логіку гульні ў сваёй галаве: правер, што пры правільным і няправільным адказе ўсё працуе як трэба.\n`
-        : `– Перед выводом кода обязательно ПРОТЕСТИРУЙ логику игры в своей голове: проверь, что при правильном и неправильном ответе всё работает как надо.\n`;
-
-      prompt += isBelarusian
-        ? `– Код павінен быць чыстым і добра пракаментаваным.\n`
-        : `– Код должен быть чистым и хорошо прокомментированным.\n`;
-
-      prompt += isBelarusian
-        ? `– НЕ ТЛУМАЧ — адразу выдай толькі код.`
-        : `– НЕ ОБЪЯСНЯЙ — сразу выдай только код.`;
-
-      document.getElementById('promptOutput').textContent = prompt;
-      document.getElementById('copyBtn').disabled = false;
-      document.getElementById('openQwenBtn').disabled = false;
-      
-      alert(isBelarusian 
-        ? "Промпт згенераваны! Націсніце «Скапіраваць», каб скапіраваць яго, а затым адкрыйце Qwen." 
-        : "Промпт сгенерирован! Нажмите «Скопировать», чтобы скопировать его, а затем откройте Qwen.");
-    }
-
-    function copyPrompt() {
-      const text = document.getElementById('promptOutput').textContent;
-      if (!text || text.trim() === '') {
-        alert("Сначала сгенерируйте промпт!");
-        return;
-      }
-      navigator.clipboard.writeText(text).then(() => {
-        alert("Промпт скопирован!");
-      }).catch(() => {
-        alert("Не удалось скопировать.");
-      });
-    }
-
-    function openInQwen() {
-      const text = document.getElementById('promptOutput').textContent;
-      if (!text || text.trim() === '') {
-        alert("Сначала сгенерируйте промпт!");
-        return;
-      }
-      window.open('https://chat.qwen.ai', '_blank');
-    }
-
-    updateStepIndicator();
-  </script>
+document.addEventListener("DOMContentLoaded", init);
+</script>
 </body>
 </html>
